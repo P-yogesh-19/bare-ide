@@ -65,7 +65,7 @@ jobs:
           if not exist "${{ env.WORKING_DIRECTORY }}" mklink /d "${{ env.WORKING_DIRECTORY }}" "${{ github.workspace }}"
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
