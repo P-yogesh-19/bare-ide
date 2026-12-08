@@ -1,0 +1,150 @@
+{
+  "name": "Arduino dark",
+  "type": "dark",
+  "colors": {
+    "list.highlightForeground": "#d1604f",
+    "list.activeSelectionForeground": "#d9d4c5",
+    "list.activeSelectionBackground": "#232a33",
+    "list.inactiveSelectionForeground": "#d9d4c5",
+    "list.inactiveSelectionBackground": "#232a33",
+    "list.hoverBackground": "#232a33",
+    "list.activeSelectionIconForeground": "#d1604f",
+    "progressBar.background": "#d1604f",
+    "editor.background": "#181d23",
+    "editor.foreground": "#d9d4c5",
+    "editor.lineHighlightBackground": "#232a33",
+    "editor.selectionBackground": "#36404b88",
+    "editorCursor.foreground": "#d9d4c5",
+    "editorLineNumber.foreground": "#6f757d",
+    "editorWhitespace.foreground": "#36404b",
+    "editorWidget.background": "#232a33",
+    "editorWidget.foreground": "#d9d4c5",
+    "focusBorder": "#d1604f",
+    "menubar.selectionBackground": "#232a33",
+    "menubar.selectionForeground": "#d9d4c5",
+    "menu.selectionBackground": "#232a33",
+    "menu.selectionForeground": "#d9d4c5",
+    "editorGroupHeader.tabsBackground": "#1c2128",
+    "button.background": "#d1604f",
+    "button.foreground": "#1c2128",
+    "button.hoverBackground": "#de7667",
+    "titleBar.activeBackground": "#1c2128",
+    "titleBar.activeForeground": "#d9d4c5",
+    "terminal.background": "#181d23",
+    "terminal.foreground": "#d9d4c5",
+    "dropdown.border": "#36404b",
+    "dropdown.background": "#181d23",
+    "dropdown.foreground": "#d9d4c5",
+    "activityBar.background": "#1c2128",
+    "activityBar.foreground": "#d9d4c5",
+    "activityBar.inactiveForeground": "#a3a79f",
+    "activityBar.activeBorder": "#d1604f",
+    "statusBar.background": "#1c2128",
+    "statusBar.foreground": "#d9d4c5",
+    "secondaryButton.background": "#00000000",
+    "secondaryButton.foreground": "#d9d4c5",
+    "secondaryButton.hoverBackground": "#232a33",
+    "arduino.branding.primary": "#d1604f",
+    "arduino.branding.secondary": "#36404b",
+    "arduino.foreground": "#d9d4c5",
+    "arduino.output.foreground": "#d9d4c5",
+    "arduino.output.background": "#181d23",
+    "arduino.toolbar.button.hoverBackground": "#232a33",
+    "arduino.toolbar.button.secondary.label": "#d9d4c5",
+    "arduino.toolbar.button.secondary.hoverBackground": "#232a33",
+    "arduino.toolbar.button.background": "#00000000",
+    "arduino.toolbar.dropdown.border": "#36404b",
+    "arduino.toolbar.dropdown.borderActive": "#8f98a3",
+    "arduino.toolbar.dropdown.background": "#181d23",
+    "arduino.toolbar.dropdown.label": "#d9d4c5",
+    "arduino.toolbar.dropdown.iconSelected": "#d1604f",
+    "arduino.toolbar.dropdown.option.backgroundHover": "#232a33",
+    "arduino.toolbar.dropdown.option.backgroundSelected": "#232a33",
+    "arduino.toolbar.toggleBackground": "#232a33",
+    "sideBar.background": "#1c2128",
+    "sideBar.foreground": "#d9d4c5",
+    "input.background": "#181d23",
+    "foreground": "#d9d4c5",
+    "settings.headerForeground": "#d9d4c5",
+    "tree.indentGuidesStroke": "#36404b",
+    "tab.unfocusedActiveForeground": "#d9d4c5",
+    "tab.inactiveBackground": "#232a33",
+    "textLink.foreground": "#d1604f",
+    "errorForeground": "#d1604f"
+  },
+  "tokenColors": [
+    {
+      "name": "Base",
+      "settings": {
+        "foreground": "#d9d4c5"
+      }
+    },
+    {
+      "name": "Comments",
+      "scope": "comment",
+      "settings": {
+        "foreground": "#a3a79f",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "Preprocessor Include",
+      "scope": [
+        "meta.preprocessor",
+        "keyword.control.directive",
+        "keyword.control.directive.include",
+        "entity.name.function.preprocessor"
+      ],
+      "settings": {
+        "foreground": "#d1604f"
+      }
+    },
+    {
+      "name": "Keywords & Types",
+      "scope": [
+        "keyword",
+        "keyword.control",
+        "storage",
+        "storage.type",
+        "storage.modifier"
+      ],
+      "settings": {
+        "foreground": "#d9d4c5",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "Numbers",
+      "scope": [
+        "constant.numeric"
+      ],
+      "settings": {
+        "foreground": "#c4a24f"
+      }
+    },
+    {
+      "name": "Strings",
+      "scope": [
+        "string",
+        "string.quoted.double",
+        "string.quoted.single",
+        "string.quoted.other.lt-gt"
+      ],
+      "settings": {
+        "foreground": "#7fa58b"
+      }
+    },
+    {
+      "name": "Functions & Variables",
+      "scope": [
+        "entity.name.function",
+        "support.function",
+        "variable",
+        "punctuation"
+      ],
+      "settings": {
+        "foreground": "#d9d4c5"
+      }
+    }
+  ]
+}
