@@ -1,0 +1,767 @@
+/* ==========================================================================
+   BARE-IDE: "DRAWING SHEET" THEME (Arduino IDE 2.3.12 / Eclipse Theia)
+   ========================================================================== */
+
+:root {
+  --transition-speed: 120ms;
+
+  /* Light "Vellum" (Default) */
+  --paper: #f1ecdf;
+  --paper-2: #e8e2d2;
+  --paper-editor: #f7f3e8;
+  --ink: #1f2a37;
+  --ink-2: #4b5563;
+  --ink-faint: #8a8f98;
+  --line: #b9b2a0;
+  --line-strong: #1f2a37;
+  --accent: #b23a2e;
+  --accent-hover: #9c3228;
+  --accent-text-on: #f7f3e8;
+  --ok: #3f6b4f;
+  --warn: #8a6a1c;
+
+  /* Map Core Theia / Lumino / Monaco CSS Variables */
+  --theia-layout-color0: var(--paper-editor);
+  --theia-layout-color1: var(--paper);
+  --theia-layout-color2: var(--paper-2);
+  --theia-layout-color3: var(--paper-2);
+  --theia-layout-color4: var(--line);
+  --theia-border-color0: var(--line);
+  --theia-border-color1: var(--line);
+  --theia-border-color2: var(--line-strong);
+  --theia-ui-font-color0: var(--ink);
+  --theia-ui-font-color1: var(--ink);
+  --theia-ui-font-color2: var(--ink-2);
+  --theia-ui-font-color3: var(--ink-faint);
+  --theia-brand-color0: var(--accent);
+  --theia-brand-color1: var(--accent-hover);
+  --theia-accent-color0: var(--accent);
+  --theia-focusBorder: var(--accent);
+  --theia-editor-background: var(--paper-editor);
+  --theia-editor-foreground: var(--ink);
+  --theia-sideBar-background: var(--paper);
+  --theia-activityBar-background: var(--paper);
+  --theia-statusBar-background: var(--paper);
+  --theia-statusBar-foreground: var(--ink);
+  --theia-titleBar-activeBackground: var(--paper);
+  --theia-titleBar-activeForeground: var(--ink);
+  --theia-tab-activeBackground: var(--paper-editor);
+  --theia-tab-inactiveBackground: var(--paper-2);
+  --theia-notification-background: var(--paper-2);
+  --theia-dropdown-background: var(--paper-editor);
+  --theia-input-background: var(--paper-editor);
+  --theia-arduino-branding-primary: var(--accent);
+  --theia-progressBar-background: var(--accent);
+  --theia-button-background: var(--accent);
+  --theia-button-hoverBackground: var(--accent-hover);
+  --theia-button-foreground: var(--accent-text-on);
+  --theia-arduino-toolbar-button-background: transparent;
+  --theia-arduino-toolbar-button-hoverBackground: var(--paper-2);
+  --theia-arduino-toolbar-button-secondary-hoverBackground: var(--paper-2);
+  --theia-arduino-toolbar-toggleBackground: var(--accent);
+}
+
+/* Dark "Night Sheet" (System Preference or Theia Dark Theme Class) */
+@media (prefers-color-scheme: dark) {
+  :root:not(.theia-light) {
+    --paper: #1c2128;
+    --paper-2: #232a33;
+    --paper-editor: #181d23;
+    --ink: #d9d4c5;
+    --ink-2: #a3a79f;
+    --ink-faint: #6f757d;
+    --line: #36404b;
+    --line-strong: #8f98a3;
+    --accent: #d1604f;
+    --accent-hover: #de7667;
+    --accent-text-on: #1c2128;
+    --ok: #7fa58b;
+    --warn: #c4a24f;
+  }
+}
+
+body.theia-dark,
+.theia-dark {
+  --paper: #1c2128;
+  --paper-2: #232a33;
+  --paper-editor: #181d23;
+  --ink: #d9d4c5;
+  --ink-2: #a3a79f;
+  --ink-faint: #6f757d;
+  --line: #36404b;
+  --line-strong: #8f98a3;
+  --accent: #d1604f;
+  --accent-hover: #de7667;
+  --accent-text-on: #1c2128;
+  --ok: #7fa58b;
+  --warn: #c4a24f;
+}
+
+/* ==========================================================================
+   GLOBAL RESET & TYPOGRAPHY
+   ========================================================================== */
+
+body,
+#theia-app-shell {
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+}
+
+/* Enforce flat drawing-sheet geometry (no rounded pills, glows, or soft shadows) */
+:where(#theia-app-shell *),
+:where(#theia-app-shell *::before),
+:where(#theia-app-shell *::after) {
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #theia-app-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   TITLE BAR & MENU BAR
+   ========================================================================== */
+
+#theia-top-panel {
+  background-color: var(--paper) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.theia-window-titlebar,
+.arduino-titlebar {
+  height: 32px !important;
+  min-height: 32px !important;
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--line) !important;
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.p-MenuBar,
+.theia-menubar {
+  height: 28px !important;
+  min-height: 28px !important;
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--line) !important;
+  font-size: 13px !important;
+}
+
+.p-MenuBar-item {
+  padding: 4px 10px !important;
+  color: var(--ink) !important;
+}
+
+.p-MenuBar-item.p-mod-active,
+.p-MenuBar-item:hover {
+  background-color: var(--paper-2) !important;
+  color: var(--ink) !important;
+}
+
+/* ==========================================================================
+   ARDUINO / THEIA TOP TOOLBAR (40px high, flat paper, square 32px buttons)
+   ========================================================================== */
+
+.arduino-toolbar,
+#arduino-toolbar,
+.theia-toolbar {
+  height: 40px !important;
+  min-height: 40px !important;
+  background-color: var(--paper) !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.arduino-toolbar button,
+.theia-toolbar-item button,
+.arduino-toolbar .toolbar-button,
+.p-TabBar-toolbar .item.arduino-tool-item > div {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  background-color: transparent !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  transition: background-color var(--transition-speed) linear, border-color var(--transition-speed) linear;
+}
+
+.arduino-toolbar button:hover,
+.theia-toolbar-item button:hover,
+.p-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div {
+  background-color: var(--paper-2) !important;
+  border-color: var(--line-strong) !important;
+}
+
+.arduino-toolbar button:active,
+.arduino-toolbar button.active,
+.theia-toolbar-item button.active {
+  background-color: var(--paper-2) !important;
+  border-bottom: 2px solid var(--ink) !important;
+}
+
+.arduino-toolbar button:focus-visible,
+.theia-toolbar-item button:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Board / Port Selector Dropdown Box in Toolbar */
+.arduino-board-selector,
+.arduino-toolbar select,
+.theia-toolbar .theia-select,
+.arduino-select__control {
+  height: 32px !important;
+  min-height: 32px !important;
+  background-color: var(--paper-editor) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 12px !important;
+  padding: 0 4px !important;
+}
+
+.arduino-board-selector:hover,
+.arduino-select__control:hover {
+  background-color: var(--paper-2) !important;
+  border-color: var(--line-strong) !important;
+}
+
+.arduino-select__menu {
+  background-color: var(--paper-editor) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 2px 2px 0px var(--line-strong) !important;
+  z-index: 9999 !important;
+  margin-top: 2px !important;
+}
+
+/* Force crisp ink color on all toolbar mask icons & keep Verify/Upload/Debug left, Board/Monitor/Plotter right */
+.arduino-verify-sketch--toolbar-icon,
+.arduino-upload-sketch--toolbar-icon,
+.arduino-start-debug-icon,
+.toggle-serial-monitor-icon,
+.toggle-serial-plotter-icon {
+  background-color: var(--ink) !important;
+  opacity: 1 !important;
+}
+
+.arduino-toolbar-tooltip {
+  display: none !important;
+}
+
+#theia-top-panel,
+#arduino-toolbar-container,
+.p-TabBar-toolbar.theia-arduino-toolbar {
+  overflow: visible !important;
+}
+
+#theia-top-panel .p-TabBar-toolbar.theia-arduino-toolbar.left {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-end !important;
+}
+
+#theia-top-panel .p-TabBar-toolbar.theia-arduino-toolbar.left > *:has(.arduino-select__control) {
+  margin-left: auto !important;
+}
+
+/* ==========================================================================
+   ACTIVITY BAR (Left 40px vertical strip with 2px --accent bar)
+   ========================================================================== */
+
+#theia-left-content-panel .theia-app-left .p-TabBar,
+.theia-activity-bar {
+  width: 40px !important;
+  min-width: 40px !important;
+  background-color: var(--paper) !important;
+  border-right: 1px solid var(--line) !important;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 7px,
+    rgba(31, 42, 55, 0.06) 7px,
+    rgba(31, 42, 55, 0.06) 8px
+  ) !important;
+  background-size: 6px 8px !important;
+  background-position: right top !important;
+  background-repeat: repeat-y !important;
+}
+
+#theia-left-content-panel .p-TabBar-tab {
+  width: 40px !important;
+  height: 40px !important;
+  color: var(--ink-2) !important;
+  background: transparent !important;
+  border: none !important;
+  border-left: 2px solid transparent !important;
+}
+
+#theia-left-content-panel .p-TabBar-tab:hover {
+  color: var(--ink) !important;
+  background-color: var(--paper-2) !important;
+}
+
+#theia-left-content-panel .p-TabBar-tab.p-mod-current {
+  color: var(--accent) !important;
+  border-left: 2px solid var(--accent) !important;
+  background-color: var(--paper-2) !important;
+}
+
+/* ==========================================================================
+   BARE-IDE SIDE PANEL (Drawing Sheet Annotations & 2-Column Grid)
+   ========================================================================== */
+
+.theia-side-panel,
+.bare-ide-panel {
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+  border-right: 1px solid var(--line) !important;
+  padding: 12px !important;
+  box-sizing: border-box;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.bare-ide-header,
+.bare-ide-panel .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bare-ide-title,
+.bare-ide-panel .panel-title {
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 16px !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.bare-ide-mode-badge,
+.bare-ide-panel .badge-wsl {
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 11px !important;
+  color: var(--ink);
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+
+.bare-ide-section-label,
+.bare-ide-panel h3 {
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+  margin: 16px 0 8px 0;
+}
+
+.bare-ide-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bare-ide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bare-ide-btn {
+  width: 100%;
+  height: 32px;
+  min-height: 28px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  background-color: transparent;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  position: relative;
+  transition: background-color var(--transition-speed) linear,
+              border-color var(--transition-speed) linear,
+              color var(--transition-speed) linear;
+}
+
+.bare-ide-btn:hover:not(:disabled) {
+  background-color: var(--paper-2);
+  border-color: var(--line-strong);
+}
+
+.bare-ide-btn:active:not(:disabled) {
+  background-color: var(--paper-2);
+  border-top: 2px solid var(--line-strong);
+}
+
+.bare-ide-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bare-ide-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bare-ide-btn.is-loading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 40%;
+  background-color: var(--accent);
+  animation: bare-indeterminate 900ms linear infinite;
+}
+
+@keyframes bare-indeterminate {
+  0% { left: 0%; width: 25%; }
+  50% { left: 45%; width: 40%; }
+  100% { left: 75%; width: 25%; }
+}
+
+.bare-ide-btn-primary {
+  grid-column: 1 / -1;
+  justify-content: center;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background-color: var(--accent);
+  color: var(--accent-text-on);
+  border: 1px solid var(--accent);
+}
+
+.bare-ide-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.bare-ide-btn-primary.is-release {
+  background-color: transparent;
+  color: var(--ok);
+  border: 1px solid var(--ok);
+}
+
+.bare-ide-btn-erase {
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  background-color: transparent;
+}
+
+.bare-ide-btn-erase:hover:not(:disabled) {
+  border-style: solid;
+  background-color: var(--accent);
+  color: var(--accent-text-on);
+}
+
+.bare-ide-port-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bare-ide-port-box {
+  flex: 1;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px;
+  background-color: var(--paper-editor);
+  border: 1px solid var(--line);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.bare-ide-dim-arrow {
+  color: var(--ink-faint);
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.bare-ide-port-box input {
+  width: 100%;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  text-align: center;
+}
+
+.bare-ide-port-status {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border: 1px solid var(--ink);
+  background-color: transparent;
+}
+
+.bare-ide-port-status.is-connected {
+  background-color: var(--ink);
+}
+
+.bare-ide-port-refresh {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+.bare-ide-result-box {
+  background-color: var(--paper-editor);
+  border: 1px solid var(--line);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 8px;
+  max-height: 148px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bare-ide-result-box:empty,
+.monaco-editor.empty-editor .view-lines {
+  background-image: radial-gradient(var(--ink) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  opacity: 0.94;
+}
+
+.bare-result-ok { color: var(--ok); }
+.bare-result-warn { color: var(--warn); }
+.bare-result-err { color: var(--accent); }
+
+/* ==========================================================================
+   FILE FOLDER TABS & CODE EDITOR
+   ========================================================================== */
+
+.p-TabBar,
+.theia-tabBar {
+  background-color: var(--paper) !important;
+  border-bottom: 1px solid var(--line) !important;
+  min-height: 32px !important;
+}
+
+.p-TabBar-tab {
+  background-color: var(--paper-2) !important;
+  color: var(--ink-2) !important;
+  border-top: 1px solid var(--line) !important;
+  border-right: 1px solid var(--line) !important;
+  border-bottom: 1px solid var(--line) !important;
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 12px !important;
+  padding: 0 12px !important;
+}
+
+.p-TabBar-tab.p-mod-current {
+  background-color: var(--paper-editor) !important;
+  color: var(--ink) !important;
+  border-top: 2px solid var(--accent) !important;
+  border-bottom: 1px solid var(--paper-editor) !important;
+}
+
+.theia-editor,
+.monaco-editor,
+.monaco-editor .margin,
+.monaco-editor-background {
+  background-color: var(--paper-editor) !important;
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 12.5px !important;
+}
+
+.monaco-editor .line-numbers {
+  color: var(--ink-faint) !important;
+}
+
+.monaco-editor .current-line {
+  background-color: var(--paper-2) !important;
+  border: none !important;
+}
+
+.theia-editor,
+.monaco-editor {
+  position: relative;
+}
+
+#theia-main-content-panel .monaco-editor::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: 20 !important;
+  background:
+    linear-gradient(var(--line), var(--line)) top left / 12px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) top left / 1px 12px no-repeat,
+    linear-gradient(var(--line), var(--line)) top right / 12px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) top right / 1px 12px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom left / 12px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom left / 1px 12px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom right / 12px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom right / 1px 12px no-repeat !important;
+}
+
+.monaco-editor .mtk1  { color: var(--ink) !important; }
+.monaco-editor .mtk3  { color: var(--ink-2) !important; font-style: italic !important; }
+.monaco-editor .mtk5  { color: var(--ok) !important; }
+.monaco-editor .mtk6  { color: var(--warn) !important; }
+.monaco-editor .mtk7  { color: var(--accent) !important; }
+.monaco-editor .mtk8  { color: var(--ink) !important; font-weight: 700 !important; }
+
+/* ==========================================================================
+   OUTPUT PANEL & TITLE-BLOCK STATUS BAR
+   ========================================================================== */
+
+#theia-bottom-content-panel {
+  background-color: var(--paper-editor) !important;
+  border-top: 1px solid var(--line) !important;
+}
+
+#theia-bottom-content-panel .p-TabBar.theia-app-bottom {
+  background-color: var(--paper) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+#theia-bottom-content-panel .theia-output,
+#theia-bottom-content-panel .monaco-editor,
+#theia-bottom-content-panel .monaco-editor-background,
+#theia-bottom-content-panel .xterm-viewport,
+#theia-bottom-content-panel pre {
+  background-color: var(--paper-editor) !important;
+  color: var(--ink) !important;
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 12px !important;
+}
+
+#theia-statusBar {
+  height: 28px !important;
+  min-height: 28px !important;
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+  border-top: 1px solid var(--line) !important;
+  font-family: "IBM Plex Mono", Consolas, monospace !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  padding: 0 !important;
+}
+
+#theia-statusBar,
+#theia-statusBar .area,
+#theia-statusBar .element,
+#theia-statusBar .element span {
+  color: var(--ink) !important;
+  opacity: 1 !important;
+}
+
+#theia-statusBar .element {
+  height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-right: 1px solid var(--line) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+#theia-statusBar .area.right .element {
+  border-right: none !important;
+  border-left: 1px solid var(--line) !important;
+}
+
+#theia-statusBar .element:hover {
+  background-color: var(--paper-2) !important;
+}
+
+@media (max-width: 920px) {
+  #theia-statusBar .element.bare-status-build,
+  #theia-statusBar .element.bare-status-state {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   MENUS, DROPDOWNS, DIALOGS, NOTIFICATIONS & SCROLLBARS
+   ========================================================================== */
+
+.p-Menu,
+.theia-dialog-shell,
+.monaco-menu,
+.monaco-select-box-dropdown-container {
+  background-color: var(--paper-2) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 2px 2px 0px var(--line-strong) !important;
+}
+
+.p-Menu-item.p-mod-active {
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+}
+
+.theia-notification-list-item,
+.theia-notification {
+  background-color: var(--paper-2) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 2px 2px 0px var(--line-strong) !important;
+}
+
+.theia-notification-progress,
+.monaco-progress-container .progress-bit {
+  height: 2px !important;
+  background-color: var(--accent) !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+  background-color: var(--paper) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--line) !important;
+  border: 1px solid var(--paper) !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ink-2) !important;
+}

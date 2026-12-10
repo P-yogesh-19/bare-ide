@@ -1,0 +1,25 @@
+{
+  "name": "bare-extension",
+  "version": "0.1.0",
+  "description": "Bare-IDE Theia extension for fast WSL/ccache builds, auto library install, USB driver fix, and code speed advisor",
+  "license": "AGPL-3.0-or-later",
+  "main": "lib/node/bare-backend-module.js",
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/bare-frontend-module",
+      "backend": "lib/node/bare-backend-module"
+    }
+  ],
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "clean": "rimraf lib"
+  },
+  "dependencies": {
+    "@theia/core": "1.57.0",
+    "inversify": "^6.0.1"
+  },
+  "devDependencies": {
+    "typescript": "~5.4.5"
+  }
+}

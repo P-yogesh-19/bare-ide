@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" width="420" height="560">
+  <rect width="420" height="560" fill="#f1ecdf"/>
+  <g transform="translate(82, 70) scale(0.5)">
+    <rect x="164" y="420" width="44" height="64" rx="10" fill="#d97706"/>
+    <rect x="304" y="420" width="44" height="64" rx="10" fill="#d97706"/>
+    <rect x="64" y="48" width="384" height="384" rx="64" fill="#0f172a" stroke="#0284c7" stroke-width="20"/>
+    <path d="M 352 48 L 416 48 Q 448 48 448 80 L 448 144 L 404 144 L 352 92 Z" fill="#f59e0b"/>
+    <path d="M 164 144 H 272 C 314 144 340 168 340 202 C 340 224 326 240 306 248 C 332 256 348 276 348 304 C 348 342 318 368 274 368 H 164 Z
+             M 212 186 V 232 H 264 C 282 232 292 222 292 209 C 292 196 282 186 264 186 Z
+             M 212 272 V 326 H 270 C 290 326 300 315 300 299 C 300 283 290 272 270 272 Z"
+          fill="#f8fafc" fill-rule="evenodd"/>
+  </g>
+  <text x="210" y="410" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="800" fill="#0f172a">Bare-IDE</text>
+  <text x="210" y="452" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#0284c7">FAST WSL2 • ESP32 TOOLS</text>
+</svg>

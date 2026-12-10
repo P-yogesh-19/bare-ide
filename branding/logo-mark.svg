@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Drawing Sheet Microchip + Copper Notch + Bold 'B' -->
+  <rect x="32" y="32" width="448" height="448" rx="44" fill="#f1ecdf" stroke="#1f2a37" stroke-width="24"/>
+  <!-- Copper notch at top-right -->
+  <path d="M 356 32 L 436 32 Q 480 32 480 76 L 480 156 L 424 156 L 356 88 Z" fill="#b23a2e"/>
+  <!-- Two IC pins at bottom -->
+  <rect x="164" y="424" width="44" height="56" fill="#1f2a37"/>
+  <rect x="304" y="424" width="44" height="56" fill="#1f2a37"/>
+  <!-- Inner frame -->
+  <rect x="96" y="96" width="320" height="328" fill="none" stroke="#1f2a37" stroke-width="20"/>
+  <!-- Bold geometric 'B' -->
+  <path d="M 176 154 H 272 C 310 154 334 176 334 206 C 334 226 320 241 302 248 C 326 256 340 274 340 300 C 340 334 312 358 272 358 H 176 Z
+           M 220 192 V 234 H 264 C 280 234 290 225 290 213 C 290 201 280 192 264 192 Z
+           M 220 270 V 320 H 268 C 286 320 296 310 296 295 C 296 280 286 270 268 270 Z"
+        fill="#1f2a37" fill-rule="evenodd"/>
+</svg>

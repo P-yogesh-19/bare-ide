@@ -1,0 +1,153 @@
+<head>
+    <style>
+        :root {
+            --bg: #f1ecdf;
+            --ink: #1f2a37;
+            --ink-faint: #64748b;
+            --notch: #b23a2e;
+            --track: rgba(31, 42, 55, 0.14);
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f1ecdf;
+                --ink: #1f2a37;
+                --ink-faint: #64748b;
+                --notch: #b23a2e;
+                --track: rgba(31, 42, 55, 0.14);
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #1c2128;
+                --ink: #d9d4c5;
+                --ink-faint: #8b949e;
+                --notch: #d1604f;
+                --track: rgba(217, 212, 197, 0.14);
+            }
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        .theia-preload {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+
+            /* Above styles copied from https://github.com/eclipse-theia/theia/blob/5aeef6c0c683b4e91713ab736957e6655b486adc/packages/core/src/browser/style/index.css#L147-L161 */
+            /* Otherwise, there is a flickering when Theia's CSS loads. */
+
+            background-image: none;
+            background-color: var(--bg);
+        }
+
+        .theia-preload::after {
+            /* remove default loading animation */
+            content: none;
+        }
+
+        .spinner-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg);
+        }
+
+        .custom-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-spinner svg {
+            display: block;
+            width: 96px;
+            height: 96px;
+        }
+
+        .bare-wordmark {
+            margin-top: 12px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-faint);
+        }
+
+        .bare-progress-track {
+            position: relative;
+            margin-top: 10px;
+            width: 96px;
+            height: 2px;
+            background: var(--track);
+            overflow: hidden;
+        }
+
+        .bare-progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 32px;
+            height: 2px;
+            background: var(--notch);
+            animation: bare-indeterminate 1.4s linear infinite;
+        }
+
+        @keyframes bare-indeterminate {
+            0% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(64px);
+            }
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bare-progress-bar {
+                animation: none;
+                width: 96px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spinner-container">
+        <div class="custom-spinner">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="96" height="96" aria-label="Bare-IDE">
+                <!-- Two IC pins at bottom -->
+                <rect x="164" y="420" width="44" height="64" rx="8" fill="var(--notch)" />
+                <rect x="304" y="420" width="44" height="64" rx="8" fill="var(--notch)" />
+                <!-- Main rounded square body -->
+                <rect x="64" y="48" width="384" height="384" rx="48" fill="none" stroke="var(--ink)" stroke-width="24" />
+                <!-- Copper notch at top-right -->
+                <path d="M 352 48 L 416 48 Q 448 48 448 80 L 448 144 L 404 144 L 352 92 Z" fill="var(--notch)" />
+                <!-- Bold geometric 'B' -->
+                <path d="M 164 144 H 272 C 314 144 340 168 340 202 C 340 224 326 240 306 248 C 332 256 348 276 348 304 C 348 342 318 368 274 368 H 164 Z
+                         M 212 186 V 232 H 264 C 282 232 292 222 292 209 C 292 196 282 186 264 186 Z
+                         M 212 272 V 326 H 270 C 290 326 300 315 300 299 C 300 283 290 272 270 272 Z"
+                      fill="var(--ink)" fill-rule="evenodd" />
+            </svg>
+            <div class="bare-wordmark">BARE-IDE</div>
+            <div class="bare-progress-track">
+                <div class="bare-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+</body>
