@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/logo-full.svg" alt="Bare-IDE Logo" height="84" />
+  <img src="branding/generated/icon-512.png" alt="Bare-IDE Logo" height="96" />
 </p>
 
 <h1 align="center">Bare-IDE v1.1.0</h1>
