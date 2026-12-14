@@ -16,6 +16,9 @@
   <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip">
     <img src="https://img.shields.io/badge/Portable_ZIP-Bare--IDE--1.1.0--win.zip-1f2a37?style=for-the-badge&logo=windows" alt="Download Portable EXE ZIP" />
   </a>
+  <a href="https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.1.0">
+    <img src="https://img.shields.io/badge/Releases-v1.1.0-2f6fed?style=for-the-badge&logo=github" alt="GitHub Releases v1.1.0" />
+  </a>
   <a href="LICENSE.txt">
     <img src="https://img.shields.io/badge/License-AGPL--3.0-3f6b4f?style=for-the-badge" alt="AGPL-3.0 License" />
   </a>
@@ -23,10 +26,27 @@
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/bare-ide-pinout.jpg" alt="Bare-IDE Extensions, Editor, and Pinout & Board Reference Panel" width="100%" />
+</p>
+
+| Extensions Manager | Dual Compiler Switcher |
+| :---: | :---: |
+| <img src="docs/screenshots/bare-ide-extensions.png" alt="Bare-IDE Extensions Manager" width="420" /> | <img src="docs/screenshots/bare-ide-compiler-switch.png" alt="Bare-IDE Dual Compiler Switcher" width="420" /> |
+
+<p align="center">
+  <img src="docs/screenshots/bare-ide-editor.png" alt="Bare-IDE Main Sketch Editor" width="100%" />
+</p>
+
+---
+
 ## Download & Install (Windows 64-bit)
 
 > [!IMPORTANT]
-> **Do NOT click `<> Code → Download ZIP`** — that downloads raw source code, not the runnable app. Use **`Bare-IDE-Setup-1.1.0.exe`** (Installer) or **`Bare-IDE-1.1.0-win.zip`** (Portable `Bare-IDE.exe`) below.
+> **Do NOT click `<> Code → Download ZIP`** — that downloads raw source code, not the runnable app. Download from the [**v1.1.0 Release Page**](https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.1.0) or use the direct links below.
+> If a direct `releases/download` link is blocked by your network/ISP, open the [**Releases Page**](https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.1.0) or run `gh release download v1.1.0 --repo P-yogesh-19/bare-ide`.
 
 ### Method 1 — Windows Setup Installer (`Bare-IDE-Setup-1.1.0.exe`) [Recommended]
 
