@@ -152,29 +152,65 @@ pub fn build_sketch(
             run_native_build(sketch_path, &sketch_name, fqbn, mode)
         };
 
-    // F2.8: If build failed due to missing header, auto-install and retry once
+    // Auto-install missing board platform/core and retry once
+    if !success {
+        if let Some(platform) = error.as_deref().and_then(extract_missing_platform) {
+            emit(&Event::Progress {
+                stage: "core-install".into(),
+                message: format!(
+                    "Platform '{platform}' not installed -> installing and retrying compile..."
+                ),
+            });
+            if install_platform(&platform, used_wsl) {
+                let retry = if let Some(ref wsl) = wsl_info {
+                    run_wsl_build(sketch_path, &sketch_name, fqbn, mode, wsl.ccache_in_wsl)
+                } else {
+                    run_native_build(sketch_path, &sketch_name, fqbn, mode)
+                };
+                success = retry.0;
+                bin_path = retry.1;
+                build_path = retry.2;
+                used_ram_disk = retry.4;
+                error = retry.5;
+            }
+        }
+    }
+
+    // F2.8: If build failed due to missing header, auto-install and retry (up to 3 times for chained headers)
     if !success && auto_install_libs {
-        if let Some(missing) = error.as_deref().and_then(extract_missing_header) {
-            if let Some(lib) = libs::resolve_single_header(&missing, None) {
-                emit(&Event::Progress {
-                    stage: "lib-retry".into(),
-                    message: format!(
-                        "Missing <{missing}> -> installing {} and retrying compile...",
-                        lib.library_name
-                    ),
-                });
-                if libs::install_library(&lib.library_name, used_wsl) {
-                    let retry = if let Some(ref wsl) = wsl_info {
-                        run_wsl_build(sketch_path, &sketch_name, fqbn, mode, wsl.ccache_in_wsl)
-                    } else {
-                        run_native_build(sketch_path, &sketch_name, fqbn, mode)
-                    };
-                    success = retry.0;
-                    bin_path = retry.1;
-                    build_path = retry.2;
-                    used_ram_disk = retry.4;
-                    error = retry.5;
-                }
+        let mut tried_headers = std::collections::HashSet::new();
+        for _ in 0..3 {
+            let Some(missing) = error.as_deref().and_then(extract_missing_header) else {
+                break;
+            };
+            if !tried_headers.insert(missing.clone()) {
+                break;
+            }
+            let Some(lib) = libs::resolve_single_header(&missing, None) else {
+                break;
+            };
+            emit(&Event::Progress {
+                stage: "lib-retry".into(),
+                message: format!(
+                    "Missing <{missing}> -> installing {} and retrying compile...",
+                    lib.library_name
+                ),
+            });
+            if !libs::install_library(&lib.library_name, used_wsl) {
+                break;
+            }
+            let retry = if let Some(ref wsl) = wsl_info {
+                run_wsl_build(sketch_path, &sketch_name, fqbn, mode, wsl.ccache_in_wsl)
+            } else {
+                run_native_build(sketch_path, &sketch_name, fqbn, mode)
+            };
+            success = retry.0;
+            bin_path = retry.1;
+            build_path = retry.2;
+            used_ram_disk = retry.4;
+            error = retry.5;
+            if success {
+                break;
             }
         }
     }
@@ -200,6 +236,50 @@ pub fn build_sketch(
 fn extract_missing_header(err: &str) -> Option<String> {
     let re = regex::Regex::new(r"fatal error:\s*([^\s:]+):\s*No such file or directory").ok()?;
     re.captures(err).map(|c| c[1].to_string())
+}
+
+fn extract_missing_platform(err: &str) -> Option<String> {
+    let re = regex::Regex::new(r"Platform '([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+)' not found").ok()?;
+    re.captures(err).map(|c| c[1].to_string())
+}
+
+fn run_arduino_cli(args: &[&str], use_wsl: bool) -> bool {
+    if use_wsl {
+        let joined = args
+            .iter()
+            .map(|a| format!("\"{a}\""))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let cmd = format!("export PATH=\"$HOME/.local/bin:$PATH\"; arduino-cli {joined}");
+        ProcessCommand::new("wsl")
+            .args(["-e", "sh", "-c", &cmd])
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+    } else {
+        ProcessCommand::new("arduino-cli")
+            .args(args)
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+    }
+}
+
+fn install_platform(platform: &str, use_wsl: bool) -> bool {
+    if !platform
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_' | '.'))
+    {
+        return false;
+    }
+    if run_arduino_cli(&["core", "install", platform], use_wsl) {
+        return true;
+    }
+    // Index may be missing or stale (e.g. fresh WSL arduino-cli); update and retry once.
+    if run_arduino_cli(&["core", "update-index"], use_wsl) {
+        return run_arduino_cli(&["core", "install", platform], use_wsl);
+    }
+    false
 }
 
 fn mode_build_properties(mode: BuildMode, use_ccache: bool) -> Vec<String> {
@@ -252,7 +332,7 @@ fn run_wsl_build(
 
     let win_path_str = sketch_path.to_string_lossy().replace('\\', "/");
     let sync_cmd = format!(
-        "mkdir -p {wsl_sketch_dir} {wsl_build_dir} && cp -ru \"$(wslpath '{win_path_str}')/.\" {wsl_sketch_dir}/"
+        "mkdir -p {wsl_sketch_dir} {wsl_build_dir} && cp -rf \"$(wslpath '{win_path_str}')/.\" {wsl_sketch_dir}/"
     );
     let sync_out = ProcessCommand::new("wsl").args(["-e", "sh", "-c", &sync_cmd]).output();
     if let Err(e) = sync_out {
@@ -277,8 +357,16 @@ fn run_wsl_build(
         prop_flags.push_str(&format!(" --build-property \"{p}\""));
     }
 
+    let win_libs_flag = libs::windows_user_libraries_dir()
+        .filter(|p| p.exists())
+        .map(|p| {
+            let s = p.to_string_lossy().replace('\\', "/");
+            format!(" --libraries \"$(wslpath '{s}')\"")
+        })
+        .unwrap_or_default();
+
     let compile_cmd = format!(
-        "export PATH=\"$HOME/.local/bin:$PATH\"; arduino-cli compile --fqbn \"{fqbn}\" --build-path {wsl_build_dir} --jobs 0{prop_flags} --output-dir \"$(wslpath '{win_out_str}')\" {wsl_sketch_dir}"
+        "export PATH=\"$HOME/.local/bin:$PATH\"; arduino-cli compile --fqbn \"{fqbn}\" --build-path {wsl_build_dir} --jobs 0{prop_flags}{win_libs_flag} --output-dir \"$(wslpath '{win_out_str}')\" {wsl_sketch_dir}"
     );
 
     match ProcessCommand::new("wsl").args(["-e", "sh", "-c", &compile_cmd]).output() {
@@ -424,5 +512,16 @@ mod tests {
     #[test]
     fn sanitize_name_replaces_spaces() {
         assert_eq!(sanitize_name("my sketch!"), "my_sketch_");
+    }
+
+    #[test]
+    fn extracts_missing_platform_from_cli_error() {
+        let err = "Error during build: Platform 'arduino:avr' not found: platform not installed\nTry running `arduino-cli core install arduino:avr`";
+        assert_eq!(extract_missing_platform(err).as_deref(), Some("arduino:avr"));
+    }
+
+    #[test]
+    fn extract_missing_platform_ignores_unrelated_errors() {
+        assert_eq!(extract_missing_platform("fatal error: Foo.h: No such file or directory"), None);
     }
 }

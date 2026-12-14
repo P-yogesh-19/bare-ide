@@ -125,6 +125,43 @@ fn is_core_or_system_header(header: &str) -> bool {
         || header.starts_with("lwip/")
 }
 
+pub fn windows_user_libraries_dir() -> Option<PathBuf> {
+    std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from)
+        .map(|p| p.join("Documents").join("Arduino").join("libraries"))
+}
+
+fn header_exists_in_dir(dir: &Path, header: &str) -> bool {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    for entry in entries.flatten() {
+        let lib_dir = entry.path();
+        if !lib_dir.is_dir() {
+            continue;
+        }
+        if lib_dir.join(header).exists() || lib_dir.join("src").join(header).exists() {
+            return true;
+        }
+    }
+    false
+}
+
+fn preferred_library_name(header: &str) -> Option<&'static str> {
+    match header {
+        "DHT.h" => Some("DHT sensor library"),
+        "Adafruit_GFX.h" => Some("Adafruit GFX Library"),
+        "Adafruit_SSD1306.h" => Some("Adafruit SSD1306"),
+        "LiquidCrystal_I2C.h" => Some("LiquidCrystal I2C"),
+        "LiquidCrystal.h" => Some("LiquidCrystal"),
+        "Servo.h" => Some("Servo"),
+        "Stepper.h" => Some("Stepper"),
+        "Firmata.h" => Some("Firmata"),
+        _ => None,
+    }
+}
+
 pub fn default_library_index_path() -> Option<PathBuf> {
     if cfg!(target_os = "windows") {
         std::env::var_os("LOCALAPPDATA")
@@ -147,13 +184,37 @@ pub fn resolve_from_index(includes: &[String], index_json: &str) -> (Vec<Resolve
     let mut unresolved = Vec::new();
 
     for header in includes {
-        // Pick the last (typically newest) matching entry in library_index.json
-        let found = parsed.libraries.iter().rev().find(|lib| {
+        let stem = header.strip_suffix(".h").unwrap_or(header);
+        let normalized_stem = stem.replace('_', " ");
+        let matches_header = |lib: &&LibraryEntry| {
             lib.provides_includes
                 .as_ref()
                 .map(|list| list.iter().any(|h| h == header))
                 .unwrap_or(false)
-        });
+        };
+        let preferred = preferred_library_name(header);
+        // Prefer well-known name, exact stem, or space-normalized stem before falling back.
+        let found = preferred
+            .and_then(|name| {
+                parsed
+                    .libraries
+                    .iter()
+                    .rev()
+                    .find(|lib| lib.name.eq_ignore_ascii_case(name))
+            })
+            .or_else(|| {
+                parsed
+                    .libraries
+                    .iter()
+                    .rev()
+                    .find(|lib| matches_header(lib) && lib.name.eq_ignore_ascii_case(stem))
+            })
+            .or_else(|| {
+                parsed.libraries.iter().rev().find(|lib| {
+                    matches_header(lib) && lib.name.eq_ignore_ascii_case(&normalized_stem)
+                })
+            })
+            .or_else(|| parsed.libraries.iter().rev().find(matches_header));
 
         if let Some(lib) = found {
             resolved.push(ResolvedLib {
@@ -192,10 +253,25 @@ pub fn install_library(lib_name: &str, use_wsl: bool) -> bool {
 pub fn resolve_single_header(header: &str, index_path: Option<&str>) -> Option<ResolvedLib> {
     let idx_path = index_path
         .map(PathBuf::from)
-        .or_else(default_library_index_path)?;
-    let json = fs::read_to_string(idx_path).ok()?;
-    let (resolved, _) = resolve_from_index(&[header.to_string()], &json);
-    resolved.into_iter().next()
+        .or_else(default_library_index_path);
+    if let Some(json) = idx_path.and_then(|p| fs::read_to_string(p).ok()) {
+        let (resolved, _) = resolve_from_index(&[header.to_string()], &json);
+        if let Some(found) = resolved.into_iter().next() {
+            return Some(found);
+        }
+    }
+    let fallback_name = preferred_library_name(header)
+        .map(str::to_string)
+        .unwrap_or_else(|| header.strip_suffix(".h").unwrap_or(header).to_string());
+    if fallback_name.is_empty() {
+        return None;
+    }
+    Some(ResolvedLib {
+        header: header.to_string(),
+        library_name: fallback_name,
+        version: None,
+        installed: false,
+    })
 }
 
 pub fn scan_and_resolve(sketch_dir: &str, index_path: Option<&str>, install: bool) -> Event {
@@ -219,7 +295,16 @@ pub fn scan_and_resolve_with_target(
     };
 
     if install {
+        let win_libs = windows_user_libraries_dir();
         for lib in &mut resolved {
+            if win_libs
+                .as_deref()
+                .map(|d| header_exists_in_dir(d, &lib.header))
+                .unwrap_or(false)
+            {
+                lib.installed = true;
+                continue;
+            }
             emit(&Event::Progress {
                 stage: "lib-install".into(),
                 message: format!("Installing library {} for <{}>...", lib.library_name, lib.header),

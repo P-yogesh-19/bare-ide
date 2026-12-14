@@ -127,6 +127,14 @@ const properties: ArduinoPreferenceSchemaProperties = {
     ),
     default: 'None',
   },
+  'arduino.compile.backend': {
+    enum: ['normal', 'wsl'],
+    description: nls.localize(
+      'arduino/preferences/compile.backend',
+      "Compiler backend to use: 'normal' (Windows Arduino CLI) or 'wsl' (Linux WSL fastbuild)."
+    ),
+    default: 'normal',
+  },
   'arduino.upload.verbose': {
     type: 'boolean',
     description: nls.localize(
@@ -348,6 +356,7 @@ export interface ArduinoConfiguration {
   'arduino.compile.experimental': boolean;
   'arduino.compile.revealRange': ErrorRevealStrategy;
   'arduino.compile.warnings': CompilerWarnings;
+  'arduino.compile.backend': 'normal' | 'wsl';
   'arduino.upload.verbose': boolean;
   'arduino.upload.verify': boolean;
   'arduino.upload.autoVerify': boolean;

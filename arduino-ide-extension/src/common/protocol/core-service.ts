@@ -231,11 +231,13 @@ export namespace CoreService {
        */
       readonly verify: boolean; // TODO: (API) why not optional with false as the default value?
     }
+    export type CompilerBackend = 'normal' | 'wsl';
     export interface Compile extends Base, SketchBased {
       readonly optimizeForDebug: boolean; // TODO: (API) make this optional
       readonly sourceOverride: Record<string, string>; // TODO: (API) make this optional
       readonly exportBinaries?: boolean;
       readonly compilerWarnings?: CompilerWarnings;
+      readonly compilerBackend?: CompilerBackend;
       readonly clean?: boolean;
     }
     export interface Upload extends Base, SketchBased, BoardBased {

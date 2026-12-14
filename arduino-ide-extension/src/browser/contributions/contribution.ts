@@ -1,4 +1,5 @@
 import { ClipboardService } from '@theia/core/lib/browser/clipboard-service';
+import { AbstractDialog } from '../theia/dialogs/dialogs';
 import { FrontendApplication } from '@theia/core/lib/browser/frontend-application';
 import { FrontendApplicationContribution } from '@theia/core/lib/browser/frontend-application-contribution';
 import { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';
@@ -32,7 +33,6 @@ import {
   MenuModelRegistry,
 } from '@theia/core/lib/common/menu';
 import { MessageService } from '@theia/core/lib/common/message-service';
-import { MessageType } from '@theia/core/lib/common/message-service-protocol';
 import { nls } from '@theia/core/lib/common/nls';
 import { MaybePromise, isObject } from '@theia/core/lib/common/types';
 import URI from '@theia/core/lib/common/uri';
@@ -260,7 +260,7 @@ export abstract class CoreServiceContribution extends SketchContribution {
     this.tryToastErrorMessage(error);
   }
 
-  private tryToastErrorMessage(error: unknown): void {
+  private async tryToastErrorMessage(error: unknown): Promise<void> {
     let message: undefined | string = undefined;
     if (CoreError.is(error)) {
       message = error.message;
@@ -283,21 +283,24 @@ export abstract class CoreServiceContribution extends SketchContribution {
           'No board selected. Please select your Arduino board from the Tools > Board menu.'
         );
       }
-      const copyAction = nls.localize(
-        'arduino/coreContribution/copyError',
-        'Copy error messages'
-      );
-      this.visibleNotificationId = this.notificationId(message, copyAction);
-      this.messageService.error(message, copyAction).then(async (action) => {
-        if (action === copyAction) {
-          const content = await this.outputChannelManager.contentOfChannel(
-            'Arduino'
-          );
-          if (content) {
-            this.clipboardService.writeText(content);
-          }
-        }
+      const outputContent = (
+        await this.outputChannelManager.contentOfChannel('Arduino')
+      )?.trim();
+      const fullError =
+        outputContent && !outputContent.includes(message)
+          ? `${outputContent}\n\n${message}`
+          : outputContent || message;
+      const title =
+        CoreError.is(error) && error.code === CoreError.Codes.Verify
+          ? nls.localize('arduino/coreContribution/compileErrorTitle', 'Compilation Error')
+          : CoreError.is(error) && error.code === CoreError.Codes.Upload
+          ? nls.localize('arduino/coreContribution/uploadErrorTitle', 'Upload Error')
+          : nls.localize('arduino/coreContribution/errorTitle', 'Error');
+      this.clearVisibleNotification();
+      const dialog = new ErrorDetailsDialog(title, fullError, (text) => {
+        this.clipboardService.writeText(text);
       });
+      await dialog.open();
     } else {
       throw error;
     }
@@ -347,14 +350,6 @@ export abstract class CoreServiceContribution extends SketchContribution {
     }
     return Disposable.NULL;
   }
-
-  private notificationId(message: string, ...actions: string[]): string {
-    return this.notificationManager['getMessageId']({
-      text: message,
-      actions,
-      type: MessageType.Error,
-    });
-  }
 }
 
 export namespace Contribution {
@@ -368,5 +363,64 @@ export namespace Contribution {
     bind(KeybindingContribution).toService(serviceIdentifier);
     bind(TabBarToolbarContribution).toService(serviceIdentifier);
     bind(FrontendApplicationContribution).toService(serviceIdentifier);
+  }
+}
+
+class ErrorDetailsDialog extends AbstractDialog<void> {
+  constructor(
+    title: string,
+    private readonly errorText: string,
+    onCopy: (text: string) => void
+  ) {
+    super({ title });
+
+    const pre = document.createElement('pre');
+    pre.textContent = this.errorText;
+    pre.style.whiteSpace = 'pre-wrap';
+    pre.style.wordBreak = 'break-word';
+    pre.style.maxHeight = '420px';
+    pre.style.minWidth = '560px';
+    pre.style.maxWidth = '80vw';
+    pre.style.overflow = 'auto';
+    pre.style.userSelect = 'text';
+    pre.style.padding = '12px';
+    pre.style.margin = '0';
+    pre.style.borderRadius = '4px';
+    pre.style.background = 'var(--theia-editor-background, #1e1e1e)';
+    pre.style.color = 'var(--theia-errorForeground, #f48771)';
+    pre.style.fontFamily = 'var(--theia-code-font-family, monospace)';
+    pre.style.fontSize = '12px';
+    pre.style.lineHeight = '1.45';
+    this.contentNode.appendChild(pre);
+
+    const copyLabel = nls.localize(
+      'arduino/coreContribution/copyError',
+      'Copy error messages'
+    );
+    const copiedLabel = nls.localize(
+      'arduino/coreContribution/copiedError',
+      'Copied!'
+    );
+    const copyButton = this.createButton(copyLabel);
+    copyButton.classList.add('secondary');
+    copyButton.addEventListener('click', () => {
+      onCopy(this.errorText);
+      copyButton.textContent = copiedLabel;
+      setTimeout(() => {
+        copyButton.textContent = copyLabel;
+      }, 2000);
+    });
+    this.controlPanel.appendChild(copyButton);
+
+    const closeButton = this.createButton(
+      nls.localize('arduino/coreContribution/closeError', 'Close')
+    );
+    closeButton.classList.add('main');
+    closeButton.addEventListener('click', () => this.accept());
+    this.controlPanel.appendChild(closeButton);
+  }
+
+  get value(): void {
+    return undefined;
   }
 }

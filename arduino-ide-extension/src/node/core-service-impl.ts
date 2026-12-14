@@ -83,8 +83,11 @@ export class CoreServiceImpl extends CoreClientAware implements CoreService {
     options: CoreService.Options.Compile,
     cancellationToken?: CancellationToken
   ): Promise<CompileSummary | undefined> {
+    const useWsl =
+      options.compilerBackend === 'wsl' ||
+      process.env.BARE_USE_FASTBUILD === '1';
     if (
-      process.env.BARE_USE_STOCK_CLI !== '1' &&
+      useWsl &&
       options.fqbn &&
       !options.clean &&
       !options.exportBinaries &&
@@ -439,10 +442,6 @@ export class CoreServiceImpl extends CoreClientAware implements CoreService {
       const sketchKey = path.basename(sketchPath).replace(/[^a-zA-Z0-9_-]/g, '_');
       request.setBuildPath(path.join(os.homedir(), '.bare-ide', 'build', sketchKey));
       request.setJobs(0);
-      if (process.env.BARE_RELEASE_MODE !== '1') {
-        request.setOptimizeForDebug(true);
-        request.setBuildPropertiesList(['build.code_debug=0']);
-      }
     }
     this.mergeSourceOverrides(request, options);
     return request;

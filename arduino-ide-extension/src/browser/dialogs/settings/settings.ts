@@ -43,6 +43,7 @@ export const AUTO_SCALE_SETTING = `${ARDUINO_WINDOW_SETTING}.autoScale`;
 export const ZOOM_LEVEL_SETTING = `${WINDOW_SETTING}.zoomLevel`;
 export const COMPILE_VERBOSE_SETTING = `${COMPILE_SETTING}.verbose`;
 export const COMPILE_WARNINGS_SETTING = `${COMPILE_SETTING}.warnings`;
+export const COMPILE_BACKEND_SETTING = `${COMPILE_SETTING}.backend`;
 export const UPLOAD_VERBOSE_SETTING = `${UPLOAD_SETTING}.verbose`;
 export const UPLOAD_VERIFY_SETTING = `${UPLOAD_SETTING}.verify`;
 export const SHOW_ALL_FILES_SETTING = `${SKETCHBOOK_SETTING}.showAllFiles`;
@@ -60,6 +61,7 @@ export interface Settings {
   interfaceScale: number; // `window.zoomLevel`
   verboseOnCompile: boolean; // `arduino.compile.verbose`
   compilerWarnings: CompilerWarnings; // `arduino.compile.warnings`
+  compilerBackend: 'normal' | 'wsl'; // `arduino.compile.backend`
   verboseOnUpload: boolean; // `arduino.upload.verbose`
   verifyAfterUpload: boolean; // `arduino.upload.verify`
   sketchbookShowAllFiles: boolean; // `arduino.sketchbook.showAllFiles`
@@ -149,6 +151,7 @@ export class SettingsService {
       interfaceScale,
       verboseOnCompile,
       compilerWarnings,
+      compilerBackend,
       verboseOnUpload,
       verifyAfterUpload,
       sketchbookShowAllFiles,
@@ -178,6 +181,7 @@ export class SettingsService {
       this.preferenceService.get<number>(ZOOM_LEVEL_SETTING, 0),
       this.preferenceService.get<boolean>(COMPILE_VERBOSE_SETTING, true),
       this.preferenceService.get<any>(COMPILE_WARNINGS_SETTING, 'None'),
+      this.preferenceService.get<'normal' | 'wsl'>(COMPILE_BACKEND_SETTING, 'normal'),
       this.preferenceService.get<boolean>(UPLOAD_VERBOSE_SETTING, true),
       this.preferenceService.get<boolean>(UPLOAD_VERIFY_SETTING, true),
       this.preferenceService.get<boolean>(SHOW_ALL_FILES_SETTING, false),
@@ -204,6 +208,7 @@ export class SettingsService {
       interfaceScale,
       verboseOnCompile,
       compilerWarnings,
+      compilerBackend,
       verboseOnUpload,
       verifyAfterUpload,
       sketchbookShowAllFiles,
@@ -291,6 +296,7 @@ export class SettingsService {
       interfaceScale,
       verboseOnCompile,
       compilerWarnings,
+      compilerBackend,
       verboseOnUpload,
       verifyAfterUpload,
       sketchbookPath,
@@ -328,6 +334,7 @@ export class SettingsService {
       this.savePreference(ZOOM_LEVEL_SETTING, interfaceScale),
       this.savePreference(COMPILE_VERBOSE_SETTING, verboseOnCompile),
       this.savePreference(COMPILE_WARNINGS_SETTING, compilerWarnings),
+      this.savePreference(COMPILE_BACKEND_SETTING, compilerBackend),
       this.savePreference(UPLOAD_VERBOSE_SETTING, verboseOnUpload),
       this.savePreference(UPLOAD_VERIFY_SETTING, verifyAfterUpload),
       this.savePreference(SHOW_ALL_FILES_SETTING, sketchbookShowAllFiles),

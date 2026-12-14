@@ -34,7 +34,7 @@ namespace BareIdeSetup
 
         public SetupForm()
         {
-            Text = "Bare-IDE v1.0.0 Setup";
+            Text = "Bare-IDE v1.1.0 Setup";
             ClientSize = new Size(480, 320);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -46,7 +46,7 @@ namespace BareIdeSetup
 
             var title = new Label
             {
-                Text = "BARE-IDE  v1.0.0",
+                Text = "BARE-IDE  v1.1.0",
                 Font = new Font("Consolas", 14f, FontStyle.Bold),
                 Location = new Point(20, 18),
                 AutoSize = true

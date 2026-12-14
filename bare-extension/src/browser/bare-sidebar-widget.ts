@@ -131,7 +131,17 @@ export class BareSidebarWidget extends BaseWidget {
         </button>
       </div>
 
-      <h3 class="bare-ide-section-label">04 RESULT</h3>
+      <h3 class="bare-ide-section-label">04 EXTENSIONS &amp; PINOUT</h3>
+      <div class="bare-ide-stack">
+        <button class="bare-ide-btn" id="bare-btn-extensions">
+          <span>Extensions Manager</span>
+        </button>
+        <button class="bare-ide-btn" id="bare-btn-pinout">
+          <span>Pinout &amp; Board Reference</span>
+        </button>
+      </div>
+
+      <h3 class="bare-ide-section-label">05 RESULT</h3>
       <div class="bare-ide-result-box" id="bare-output-box"><span class="bare-result-ok">[ok]</span> Ready. Select an action above.</div>
     `;
 
@@ -222,6 +232,14 @@ export class BareSidebarWidget extends BaseWidget {
 
     this.node.querySelector('#bare-btn-backup')?.addEventListener('click', () => {
       this.commandService.executeCommand('bare.espBackup');
+    });
+
+    this.node.querySelector('#bare-btn-extensions')?.addEventListener('click', () => {
+      this.commandService.executeCommand('bare.openExtensions');
+    });
+
+    this.node.querySelector('#bare-btn-pinout')?.addEventListener('click', () => {
+      this.commandService.executeCommand('bare.openPinoutPanel');
     });
 
     this.node.querySelector('#bare-btn-erase')?.addEventListener('click', () =>

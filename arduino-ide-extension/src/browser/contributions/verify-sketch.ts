@@ -1,3 +1,12 @@
+import {
+  PreferenceScope,
+  PreferenceService,
+} from '@theia/core/lib/browser/preferences/preference-service';
+import { QuickInputService } from '@theia/core/lib/browser/quick-input/quick-input-service';
+import {
+  StatusBar,
+  StatusBarAlignment,
+} from '@theia/core/lib/browser/status-bar/status-bar';
 import { Emitter, Event } from '@theia/core/lib/common/event';
 import { nls } from '@theia/core/lib/common/nls';
 import { inject, injectable } from '@theia/core/shared/inversify';
@@ -65,6 +74,73 @@ export class VerifySketch
 {
   @inject(CoreErrorHandler)
   private readonly coreErrorHandler: CoreErrorHandler;
+  @inject(StatusBar)
+  private readonly statusBar: StatusBar;
+  @inject(QuickInputService)
+  private readonly quickInputService: QuickInputService;
+  @inject(PreferenceService)
+  private readonly preferenceService: PreferenceService;
+
+  override onStart(): void {
+    this.preferences.onPreferenceChanged((event) => {
+      if (event.preferenceName === 'arduino.compile.backend') {
+        this.updateCompilerStatusBar();
+      }
+    });
+  }
+
+  override onReady(): void {
+    this.preferenceService.ready.then(() => this.updateCompilerStatusBar());
+  }
+
+  private updateCompilerStatusBar(): void {
+    const backend = this.preferences.get('arduino.compile.backend') ?? 'normal';
+    const isWsl = backend === 'wsl';
+    this.statusBar.setElement('arduino-compiler-backend', {
+      alignment: StatusBarAlignment.RIGHT,
+      text: isWsl
+        ? '$(terminal) Compiler: Linux (WSL)'
+        : '$(tools) Compiler: Normal',
+      tooltip: nls.localize(
+        'arduino/sketch/compilerBackendTooltip',
+        'Click to switch compiler (Normal Windows Arduino CLI vs Linux WSL)'
+      ),
+      command: VerifySketch.Commands.SELECT_COMPILER_BACKEND.id,
+      priority: 100,
+    });
+  }
+
+  private async selectCompilerBackend(): Promise<void> {
+    const current = this.preferences.get('arduino.compile.backend') ?? 'normal';
+    const picked = await this.quickInputService.showQuickPick(
+      [
+        {
+          label: 'Normal (Windows Arduino CLI)',
+          description: current === 'normal' ? 'Current' : 'Standard Windows compiler',
+          id: 'normal' as const,
+        },
+        {
+          label: 'Linux (WSL Fastbuild)',
+          description: current === 'wsl' ? 'Current' : 'WSL + /dev/shm RAM + ccache',
+          id: 'wsl' as const,
+        },
+      ],
+      {
+        placeholder: nls.localize(
+          'arduino/sketch/selectCompilerBackend',
+          'Select compiler backend'
+        ),
+      }
+    );
+    if (picked) {
+      await this.preferenceService.set(
+        'arduino.compile.backend',
+        picked.id,
+        PreferenceScope.User
+      );
+      this.updateCompilerStatusBar();
+    }
+  }
 
   private readonly onDidChangeEmitter = new Emitter<void>();
   private readonly onDidChange = this.onDidChangeEmitter.event;
@@ -86,6 +162,9 @@ export class VerifySketch
     registry.registerCommand(VerifySketch.Commands.EXPORT_BINARIES, {
       execute: () => this.verifySketch({ exportBinaries: true }),
       isEnabled: () => this.verifyProgress === 'idle',
+    });
+    registry.registerCommand(VerifySketch.Commands.SELECT_COMPILER_BACKEND, {
+      execute: () => this.selectCompilerBackend(),
     });
     registry.registerCommand(VerifySketch.Commands.VERIFY_SKETCH_TOOLBAR, {
       isVisible: (widget) =>
@@ -241,15 +320,20 @@ export class VerifySketch
       return undefined;
     }
     const { boardsConfig } = this.boardsServiceProvider;
-    const [fqbn, sourceOverride, optimizeForDebug] = await Promise.all([
-      this.boardsDataStore.appendConfigToFqbn(boardsConfig.selectedBoard?.fqbn),
+    const selectedFqbn = boardsConfig.selectedBoard?.fqbn;
+    const [decoratedFqbn, sourceOverride, optimizeForDebug] = await Promise.all([
+      this.boardsDataStore.appendConfigToFqbn(selectedFqbn),
       this.sourceOverride(),
       this.commandService.executeCommand<boolean>(
         'arduino-is-optimize-for-debug'
       ),
     ]);
+    const fqbn =
+      decoratedFqbn ??
+      (this.verifyProgress === 'explicit' ? 'arduino:avr:uno' : undefined);
     const verbose = this.preferences.get('arduino.compile.verbose');
     const compilerWarnings = this.preferences.get('arduino.compile.warnings');
+    const compilerBackend = this.preferences.get('arduino.compile.backend');
     return {
       sketch,
       fqbn,
@@ -258,6 +342,7 @@ export class VerifySketch
       exportBinaries,
       sourceOverride,
       compilerWarnings,
+      compilerBackend,
       clean,
     };
   }
@@ -276,6 +361,13 @@ export namespace VerifySketch {
     };
     export const VERIFY_SKETCH_TOOLBAR: Command = {
       id: 'arduino-verify-sketch--toolbar',
+    };
+    export const SELECT_COMPILER_BACKEND: Command = {
+      id: 'arduino-select-compiler-backend',
+      label: nls.localize(
+        'arduino/sketch/selectCompilerBackendCmd',
+        'Select Compiler (Normal / Linux WSL)'
+      ),
     };
   }
 }

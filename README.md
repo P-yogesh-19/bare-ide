@@ -2,19 +2,19 @@
   <img src="branding/logo-full.svg" alt="Bare-IDE Logo" height="84" />
 </p>
 
-<h1 align="center">Bare-IDE v1.0.0</h1>
+<h1 align="center">Bare-IDE v1.1.0</h1>
 
 <p align="center">
   <strong>An Engineering "Drawing Sheet" IDE for ESP32 &amp; Arduino</strong><br/>
-  Fast WSL2 + <code>ccache</code> + RAM-disk compilation · Built-in ESPConnect Flash &amp; Partition Tools · 100% Arduino Core &amp; Library Compatible
+  Dual Compiler (Windows Arduino CLI + WSL2 Fastbuild) · Extensions Manager · Interactive Pinout &amp; Board Reference · ESPConnect Hardware Tools
 </p>
 
 <p align="center">
-  <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.0.0/Bare-IDE-Setup-1.0.0.exe">
-    <img src="https://img.shields.io/badge/Download-Bare--IDE--Setup--1.0.0.exe-b23a2e?style=for-the-badge&logo=windows" alt="Download Windows Installer" />
+  <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe">
+    <img src="https://img.shields.io/badge/Setup_EXE-Bare--IDE--Setup--1.1.0.exe-b23a2e?style=for-the-badge&logo=windows" alt="Download Windows Setup EXE" />
   </a>
-  <a href="https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.0.0">
-    <img src="https://img.shields.io/badge/Release-v1.0.0-1f2a37?style=for-the-badge" alt="Release v1.0.0" />
+  <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip">
+    <img src="https://img.shields.io/badge/Portable_ZIP-Bare--IDE--1.1.0--win.zip-1f2a37?style=for-the-badge&logo=windows" alt="Download Portable EXE ZIP" />
   </a>
   <a href="LICENSE.txt">
     <img src="https://img.shields.io/badge/License-AGPL--3.0-3f6b4f?style=for-the-badge" alt="AGPL-3.0 License" />
@@ -23,91 +23,74 @@
 
 ---
 
-## Why We Built Bare-IDE (Project Agenda)
-
-Arduino IDE 2.x is great for beginners, but embedded developers working daily with **ESP32** and large multi-file sketches run into three recurring bottlenecks on Windows:
-
-1. **Slow Windows compilation:** Defender/NTFS file-system overhead and missing compiler caching make incremental ESP32 builds painfully slow.
-2. **Scattered hardware tools:** Checking chip info, reading partition tables, backing up flash, erasing flash, and fixing CH340/CP210x USB drivers require jumping between separate CLI scripts and external tools.
-3. **Visual clutter:** Soft gradients, rounded pills, and low-contrast UI chrome distract from the code.
-
-**Bare-IDE** solves all three while keeping **100% compatibility** with every Arduino board package, library, and sketch workflow via the bundled `arduino-cli`.
-
----
-
-## Bare-IDE vs. Original Arduino IDE 2.x
-
-| Feature | Original Arduino IDE 2.x | Bare-IDE v1.0.0 |
-| :--- | :--- | :--- |
-| **Visual Design** | Teal rounded UI | **"Drawing Sheet"** flat engineering UI (Vellum Light & Night Sheet Dark, 0px corners, registration marks) |
-| **ESP32 Compilation** | Native Windows toolchain only | **Rust `fastbuild` + WSL2 + `ccache` + `/dev/shm` RAM-disk** (falls back seamlessly to `arduino-cli` for all other boards) |
-| **Build Mode Toggle** | Fixed optimization flags | One-click **Fast `-Og`** (rapid dev) / **Release `-Os`** (production size) toggle + status bar indicator |
-| **ESPConnect Tools** | Not included (requires external `esptool`) | Built-in **Device Info**, **Read Partition Table**, **Backup Flash (`.bin`)**, and **Erase Flash** |
-| **USB Driver Helper** | Manual Device Manager lookup | Built-in **Fix Port / USB Driver** check for CH340, CP210x, FTDI, and native ESP32 USB |
-| **Sketch Lifecycle** | Main `.ino` tab cannot be closed | **Auto-opens a new sketch on launch** + **File → Close Sketch** & tab `×` buttons with Save prompt |
-| **Board & Library Support** | All Arduino cores via Boards/Library Manager | **100% preserved** (AVR, ESP32, ESP8266, RP2040, STM32, SAMD, etc.) |
-| **Auto-Update** | Prompts to overwrite with official Arduino IDE | **Disabled** so upstream Arduino releases never overwrite your Bare-IDE install |
-
----
-
 ## Download & Install (Windows 64-bit)
 
 > [!IMPORTANT]
-> **Do NOT click `<> Code → Download ZIP`** — that downloads raw source code, not the runnable app. Use **`Bare-IDE-Setup-1.0.0.exe`** below.
+> **Do NOT click `<> Code → Download ZIP`** — that downloads raw source code, not the runnable app. Use **`Bare-IDE-Setup-1.1.0.exe`** (Installer) or **`Bare-IDE-1.1.0-win.zip`** (Portable `Bare-IDE.exe`) below.
 
-```mermaid
-flowchart LR
-    A["1. Download<br/>Bare-IDE-Setup-1.0.0.exe"] --> B["2. SmartScreen<br/>More info -> Run anyway"]
-    B --> C["3. Click<br/>INSTALL BARE-IDE"]
-    C --> D["4. Ready!<br/>Desktop Shortcut + WSL2 Option"]
-```
+### Method 1 — Windows Setup Installer (`Bare-IDE-Setup-1.1.0.exe`) [Recommended]
 
-### Method 1 — One-Click Windows Installer (Recommended)
-
-1. **Download:** [**`Bare-IDE-Setup-1.0.0.exe`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.0.0/Bare-IDE-Setup-1.0.0.exe) (~195 MB, all-in-one: includes `Bare-IDE.exe`, `arduino-cli`, `fastbuild.exe`, and `setup-wsl.sh`).
-2. **Run the installer:** Double-click `Bare-IDE-Setup-1.0.0.exe`.
-   - If **Windows Defender SmartScreen** says *"Windows protected your PC"*, click **`More info`** → **`Run anyway`** (the binary is self-published without a commercial CA certificate).
+1. **Download:** [**`Bare-IDE-Setup-1.1.0.exe`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe) (~182.5 MB — all-in-one installer with `Bare-IDE.exe`, `arduino-cli`, `fastbuild.exe`, and `setup-wsl.sh`).
+2. **Run the installer:** Double-click `Bare-IDE-Setup-1.1.0.exe`.
+   - If **Windows Defender SmartScreen** says *"Windows protected your PC"*, click **`More info`** → **`Run anyway`** (self-published binary without a commercial CA certificate).
 3. **Install:**
-   - Choose your folder (defaults to `%LocalAppData%\Programs\Bare-IDE` — **no admin password required**).
-   - Keep **Create Desktop shortcut**, **Launch Bare-IDE after installation**, and **Setup WSL2 + ccache Fast Build** checked (or uncheck WSL2 if you want offline-only install).
+   - Defaults to `%LocalAppData%\Programs\Bare-IDE` (**no admin password required**).
+   - Optionally keep **Create Desktop shortcut**, **Launch Bare-IDE after installation**, and **Setup WSL2 + ccache Fast Build** checked.
    - Click **`INSTALL BARE-IDE`**.
 
-### Method 2 — Direct PowerShell Download & Verify
+### Method 2 — Portable EXE (`Bare-IDE-1.1.0-win.zip`, No Installer)
 
-Open **PowerShell** and run:
+1. **Download:** [**`Bare-IDE-1.1.0-win.zip`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip) (~182.1 MB).
+2. Extract the ZIP to any folder.
+3. Run **`Bare-IDE.exe`** directly.
+
+### Method 3 — Direct PowerShell Download & SHA-256 Verify
 
 ```powershell
-# Enable TLS 1.2 for Windows PowerShell 5.1 and download Bare-IDE-Setup-1.0.0.exe
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$out = "$env:USERPROFILE\Downloads\Bare-IDE-Setup-1.0.0.exe"
-curl.exe -L -o $out "https://github.com/P-yogesh-19/bare-ide/releases/download/v1.0.0/Bare-IDE-Setup-1.0.0.exe"
+$out = "$env:USERPROFILE\Downloads\Bare-IDE-Setup-1.1.0.exe"
+curl.exe -L -o $out "https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe"
 
 # Verify SHA-256 checksum
-(Get-FileHash $out -Algorithm SHA256).Hash -eq "EAAFF2E92F204EE74646A57F187A6614A8298390816A8111DDAE73821B358491"
+(Get-FileHash $out -Algorithm SHA256).Hash -eq "2646C2C3FDAA196EE800E9CA5151FE99895AC2299798067706EFD0D6A0D5183F"
 
 # Launch the installer
 Start-Process $out
 ```
 
-### Method 3 — Portable ZIP (No Installer)
-
-- Download [**`Bare-IDE-1.0.0-win.zip`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.0.0/Bare-IDE-1.0.0-win.zip) from [Releases](https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.0.0), extract anywhere, and run `Bare-IDE.exe`.
-
 ### Checksums (SHA-256)
 
-| File | SHA-256 |
-| :--- | :--- |
-| `Bare-IDE-Setup-1.0.0.exe` | `EAAFF2E92F204EE74646A57F187A6614A8298390816A8111DDAE73821B358491` |
+| File | Type | SHA-256 |
+| :--- | :--- | :--- |
+| [`Bare-IDE-Setup-1.1.0.exe`](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe) | Windows Setup Installer | `2646C2C3FDAA196EE800E9CA5151FE99895AC2299798067706EFD0D6A0D5183F` |
+| [`Bare-IDE-1.1.0-win.zip`](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip) | Portable `Bare-IDE.exe` Archive | `71331DBBCD1E67A841F0FA2679FFB92D60D2247DAB0B1A620710F8C27E92A1BF` |
 
 ---
 
-## Inside Bare-IDE
+## Features Explained
 
-- **01 Build Engine:** `TOGGLE FAST -Og` / `TOGGLE RELEASE -Os`, `Check WSL2 + ccache`, `Fix Port / USB Driver`
-- **02 ESP32 Serial Port:** Live port entry & connection indicator + quick refresh
-- **03 ESPConnect Tools:** `Device Info`, `Read Partition Table`, `Backup Flash`, `Erase Flash`
-- **04 Result Console:** Structured `[ok]` / `[warn]` / `[err]` hardware output
-- **Shortcuts:** `Ctrl+R` Verify · `Ctrl+U` Upload · `Ctrl+S` Save · `Ctrl+Shift+M` Serial Monitor · `Ctrl+N` New Sketch · `Ctrl+W` Close
+### 1. Dual Compiler Engine (Normal + Linux WSL2)
+- Switch anytime from the bottom status bar (**`Compiler: Normal`** / **`Compiler: Linux (WSL)`**) or **File → Preferences → Compiler**:
+  - **Normal (Windows Arduino CLI):** Uses the exact same `%LOCALAPPDATA%\Arduino15` cores and `Documents\Arduino\libraries` as the original Arduino IDE, with persistent per-sketch build caching.
+  - **Linux (WSL Fastbuild):** Syncs your sketch to WSL2, compiles in `/dev/shm` RAM-disk with `ccache`, shares your Windows `Documents\Arduino\libraries`, and auto-installs missing board platforms and libraries.
+- **Board-less Verify:** You can compile sketches even when no board is connected (`[NOT CONNECTED]`) or no board is selected (defaults to `arduino:avr:uno` for Verify), while **Upload** continues to require a connected board and port.
+
+### 2. Bare-IDE Extensions Manager
+- Built-in **Extensions** sidebar with search, custom SVG extension icons, install progress feedback, **Install / Disable / Enable / Uninstall / Open Panel** controls, and **About / Boards / Permissions** tabs.
+
+### 3. Pinout & Board Reference Panel
+- Side-by-side hardware reference for **Arduino Uno Rev3**, **Arduino Nano**, **Arduino Mega 2560**, **ESP32 DevKit V1**, and **ESP8266 NodeMCU**:
+  - Toggle between **Pinout Diagram** (datasheet SVG) and **Board Photo** (realistic board view).
+  - **Resizable & Zoomable:** `-` / `+` buttons, **50%–250%** zoom slider, **100% Fit** reset, and `Ctrl`/`Shift` + mouse wheel zoom.
+  - **Filter & Search:** Filter by `All`, `Power`, `Digital`, `Analog`, `PWM`, or `I2C / SPI / UART`, search by pin/function/note, inspect MCU port & electrical notes, and copy the formatted pinout with **Copy Pinout**.
+
+### 4. Full Error Popup with Copy
+- On compilation or upload errors, Bare-IDE opens a scrollable **Error Details** modal showing the complete compiler/upload output with a one-click **Copy error messages** button.
+
+### 5. ESPConnect Hardware Tools & USB Driver Helper
+- **01 Build Engine:** Fast (`-Og`) / Release (`-Os`) toggle, `Check WSL2 + ccache`, `Fix Port / USB Driver` (CH340, CP210x, FTDI, native ESP32 USB).
+- **02 ESP32 Serial Port:** Live port selector and status indicator.
+- **03 ESPConnect Tools:** `Device Info` (chip, MAC, flash, crystal), `Read Partition Table`, `Backup Flash (.bin)`, and `Erase Flash`.
 
 ---
 
@@ -118,18 +101,10 @@ Start-Process $out
 yarn install
 
 # 2. Build Rust fastbuild engine (requires Rust toolchain)
-cd fastbuild && cargo build --release && cd ..
+cargo build --release --manifest-path fastbuild/Cargo.toml
 
-# 3. Compile extensions & package Electron app
-cd bare-extension && ../node_modules/.bin/tsc && cd ..
-cd arduino-ide-extension && ../node_modules/.bin/tsc && cd ..
-cd electron-app && yarn build
+# 3. Build extensions and Electron app
+npm --prefix bare-extension run build
+npm --prefix arduino-ide-extension run build
+Push-Location electron-app; node ..\node_modules\webpack\bin\webpack.js --mode production
 ```
-
-See [BUILDING.md](BUILDING.md) for full details.
-
----
-
-## License
-
-Built on [Arduino IDE 2.x](https://github.com/arduino/arduino-ide) (Eclipse Theia / Electron / `arduino-cli`). Licensed under **GNU AGPL-3.0-or-later** — see [LICENSE.txt](LICENSE.txt).

@@ -182,6 +182,12 @@ export class SettingsComponent extends React.Component<
                 'Compiler warnings'
               )}
             </div>
+            <div className="flex-line">
+              {nls.localize(
+                'arduino/preferences/compilerBackend',
+                'Compiler'
+              )}
+            </div>
           </div>
           <div className="column">
             <div className="flex-line">
@@ -278,6 +284,26 @@ export class SettingsComponent extends React.Component<
                     {CompilerWarnings.labelOf(value)}
                   </option>
                 ))}
+              </select>
+            </div>
+            <div className="flex-line">
+              <select
+                className="theia-select"
+                value={this.state.compilerBackend}
+                onChange={this.compilerBackendDidChange}
+              >
+                <option value="normal">
+                  {nls.localize(
+                    'arduino/preferences/compilerBackendNormal',
+                    'Normal (Windows Arduino CLI)'
+                  )}
+                </option>
+                <option value="wsl">
+                  {nls.localize(
+                    'arduino/preferences/compilerBackendWsl',
+                    'Linux (WSL Fastbuild)'
+                  )}
+                </option>
               </select>
             </div>
           </div>
@@ -676,6 +702,13 @@ export class SettingsComponent extends React.Component<
     if (compilerWarnings) {
       this.setState({ compilerWarnings });
     }
+  };
+
+  protected compilerBackendDidChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ): void => {
+    const compilerBackend = event.target.value === 'wsl' ? 'wsl' : 'normal';
+    this.setState({ compilerBackend });
   };
 
   protected verboseOnCompileDidChange = (

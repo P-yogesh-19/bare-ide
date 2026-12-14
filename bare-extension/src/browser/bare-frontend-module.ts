@@ -11,7 +11,10 @@ import {
 import { BARE_SERVICE_PATH, BareService } from '../common/bare-protocol';
 import { BareFrontendContribution } from './bare-contribution';
 import { BareSidebarWidget } from './bare-sidebar-widget';
-import { injectable } from 'inversify';
+import { BareExtensionRegistry } from './extensions/extension-registry';
+import { BareExtensionsWidget } from './extensions/extensions-widget';
+import { BarePinoutWidget } from './pinout/pinout-widget';
+import { injectable, inject } from 'inversify';
 
 @injectable()
 export class BareSidebarViewContribution
@@ -36,12 +39,57 @@ export class BareSidebarViewContribution
   }
 }
 
+@injectable()
+export class BareExtensionsViewContribution
+  extends AbstractViewContribution<BareExtensionsWidget>
+  implements FrontendApplicationContribution
+{
+  constructor() {
+    super({
+      widgetId: BareExtensionsWidget.ID,
+      widgetName: BareExtensionsWidget.LABEL,
+      defaultWidgetOptions: { area: 'left', rank: 2 },
+      toggleCommandId: 'bare.openExtensions',
+    });
+  }
+
+  async onStart(): Promise<void> {
+    await this.openView({ activate: false, reveal: false });
+  }
+}
+
+@injectable()
+export class BarePinoutViewContribution
+  extends AbstractViewContribution<BarePinoutWidget>
+  implements FrontendApplicationContribution
+{
+  @inject(BareExtensionRegistry)
+  protected readonly registry!: BareExtensionRegistry;
+
+  constructor() {
+    super({
+      widgetId: BarePinoutWidget.ID,
+      widgetName: BarePinoutWidget.LABEL,
+      defaultWidgetOptions: { area: 'right', rank: 1 },
+      toggleCommandId: 'bare.openPinoutPanel',
+    });
+  }
+
+  async onStart(): Promise<void> {
+    if (this.registry.isEnabled('pinout-reference')) {
+      await this.openView({ activate: false, reveal: false });
+    }
+  }
+}
+
 export default new ContainerModule((bind) => {
   bind(BareService)
     .toDynamicValue((ctx) =>
       ctx.container.get(WebSocketConnectionProvider).createProxy<BareService>(BARE_SERVICE_PATH)
     )
     .inSingletonScope();
+
+  bind(BareExtensionRegistry).toSelf().inSingletonScope();
 
   bind(BareFrontendContribution).toSelf().inSingletonScope();
   bind(CommandContribution).toService(BareFrontendContribution);
@@ -56,4 +104,26 @@ export default new ContainerModule((bind) => {
 
   bind(BareSidebarViewContribution).toSelf().inSingletonScope();
   bind(FrontendApplicationContribution).toService(BareSidebarViewContribution);
+
+  bind(BareExtensionsWidget).toSelf();
+  bind(WidgetFactory)
+    .toDynamicValue((ctx) => ({
+      id: BareExtensionsWidget.ID,
+      createWidget: () => ctx.container.get(BareExtensionsWidget),
+    }))
+    .inSingletonScope();
+  bind(BareExtensionsViewContribution).toSelf().inSingletonScope();
+  bind(CommandContribution).toService(BareExtensionsViewContribution);
+  bind(FrontendApplicationContribution).toService(BareExtensionsViewContribution);
+
+  bind(BarePinoutWidget).toSelf();
+  bind(WidgetFactory)
+    .toDynamicValue((ctx) => ({
+      id: BarePinoutWidget.ID,
+      createWidget: () => ctx.container.get(BarePinoutWidget),
+    }))
+    .inSingletonScope();
+  bind(BarePinoutViewContribution).toSelf().inSingletonScope();
+  bind(CommandContribution).toService(BarePinoutViewContribution);
+  bind(FrontendApplicationContribution).toService(BarePinoutViewContribution);
 });
