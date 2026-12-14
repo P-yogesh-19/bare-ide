@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe">
-    <img src="https://img.shields.io/badge/Setup_EXE-Bare--IDE--Setup--1.1.0.exe-b23a2e?style=for-the-badge&logo=windows" alt="Download Windows Setup EXE" />
+  <a href="https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/Bare-IDE-Setup.exe">
+    <img src="https://img.shields.io/badge/Setup_EXE-Bare--IDE--Setup.exe-b23a2e?style=for-the-badge&logo=windows" alt="Download Windows Setup EXE" />
   </a>
   <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip">
     <img src="https://img.shields.io/badge/Portable_ZIP-Bare--IDE--1.1.0--win.zip-1f2a37?style=for-the-badge&logo=windows" alt="Download Portable EXE ZIP" />
@@ -48,31 +48,30 @@
 > **Do NOT click `<> Code → Download ZIP`** — that downloads raw source code, not the runnable app. Download from the [**v1.1.0 Release Page**](https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.1.0) or use the direct links below.
 > If a direct `releases/download` link is blocked by your network/ISP, open the [**Releases Page**](https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.1.0) or run `gh release download v1.1.0 --repo P-yogesh-19/bare-ide`.
 
-### Method 1 — Windows Setup Installer (`Bare-IDE-Setup-1.1.0.exe`) [Recommended]
+### Method 1 — One-Click Windows Setup Installer (`Bare-IDE-Setup.exe`) [Recommended]
 
-1. **Download:** [**`Bare-IDE-Setup-1.1.0.exe`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe) (~182.5 MB — all-in-one installer with `Bare-IDE.exe`, `arduino-cli`, `fastbuild.exe`, and `setup-wsl.sh`).
-2. **Run the installer:** Double-click `Bare-IDE-Setup-1.1.0.exe`.
+1. **Download:** [**`Bare-IDE-Setup.exe`**](https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/Bare-IDE-Setup.exe) (fast direct download — works even on networks where `release-assets.githubusercontent.com` is blocked; automatically downloads, SHA-256 verifies, and extracts `Bare-IDE.exe`, `arduino-cli`, and `fastbuild.exe`).
+2. **Run the installer:** Double-click `Bare-IDE-Setup.exe`.
    - If **Windows Defender SmartScreen** says *"Windows protected your PC"*, click **`More info`** → **`Run anyway`** (self-published binary without a commercial CA certificate).
 3. **Install:**
    - Defaults to `%LocalAppData%\Programs\Bare-IDE` (**no admin password required**).
-   - Optionally keep **Create Desktop shortcut**, **Launch Bare-IDE after installation**, and **Setup WSL2 + ccache Fast Build** checked.
+   - Keep **Create Desktop shortcut** and **Launch Bare-IDE after installation** checked.
    - Click **`INSTALL BARE-IDE`**.
 
-### Method 2 — Portable EXE (`Bare-IDE-1.1.0-win.zip`, No Installer)
+### Method 2 — Offline All-in-One Installer / Portable ZIP (GitHub Releases)
 
-1. **Download:** [**`Bare-IDE-1.1.0-win.zip`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip) (~182.1 MB).
-2. Extract the ZIP to any folder.
-3. Run **`Bare-IDE.exe`** directly.
+- **Offline Setup EXE:** [**`Bare-IDE-Setup-1.1.0.exe`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe) (~182.5 MB)
+- **Portable ZIP (`Bare-IDE.exe`):** [**`Bare-IDE-1.1.0-win.zip`**](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip) (~182.1 MB — extract anywhere and run `Bare-IDE.exe` directly).
 
 ### Method 3 — Direct PowerShell Download & SHA-256 Verify
 
 ```powershell
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$out = "$env:USERPROFILE\Downloads\Bare-IDE-Setup-1.1.0.exe"
-curl.exe -L -o $out "https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe"
+$out = "$env:USERPROFILE\Downloads\Bare-IDE-Setup.exe"
+curl.exe -L -o $out "https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/Bare-IDE-Setup.exe"
 
 # Verify SHA-256 checksum
-(Get-FileHash $out -Algorithm SHA256).Hash -eq "2646C2C3FDAA196EE800E9CA5151FE99895AC2299798067706EFD0D6A0D5183F"
+(Get-FileHash $out -Algorithm SHA256).Hash -eq "E46321B80FB87D791842CB26257C865F493AD87CE3B10C16257495F5DEE3122C"
 
 # Launch the installer
 Start-Process $out
@@ -82,7 +81,8 @@ Start-Process $out
 
 | File | Type | SHA-256 |
 | :--- | :--- | :--- |
-| [`Bare-IDE-Setup-1.1.0.exe`](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe) | Windows Setup Installer | `2646C2C3FDAA196EE800E9CA5151FE99895AC2299798067706EFD0D6A0D5183F` |
+| [`Bare-IDE-Setup.exe`](https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/Bare-IDE-Setup.exe) | Direct Web Setup Installer (All Networks) | `E46321B80FB87D791842CB26257C865F493AD87CE3B10C16257495F5DEE3122C` |
+| [`Bare-IDE-Setup-1.1.0.exe`](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-Setup-1.1.0.exe) | Offline Windows Setup Installer | `2646C2C3FDAA196EE800E9CA5151FE99895AC2299798067706EFD0D6A0D5183F` |
 | [`Bare-IDE-1.1.0-win.zip`](https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip) | Portable `Bare-IDE.exe` Archive | `71331DBBCD1E67A841F0FA2679FFB92D60D2247DAB0B1A620710F8C27E92A1BF` |
 
 ---
