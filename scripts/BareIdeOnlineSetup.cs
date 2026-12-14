@@ -24,7 +24,10 @@ namespace BareIdeOnlineSetup
 
     public class SetupForm : Form
     {
-        private const string BaseUrl = "https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/";
+        private static readonly string[] BaseUrls = {
+            "https://p-yogesh-19.github.io/bare-ide-web/downloads/",
+            "https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/"
+        };
         private const string ExpectedZipSha256 = "71331DBBCD1E67A841F0FA2679FFB92D60D2247DAB0B1A620710F8C27E92A1BF";
         private static readonly string[] PartFiles = {
             "Bare-IDE-1.1.0-win.zip.part1",
@@ -198,7 +201,21 @@ namespace BareIdeOnlineSetup
                     {
                         string partName = PartFiles[i];
                         statusLabel.Text = string.Format("Downloading Bare-IDE package ({0}/{1})...", i + 1, PartFiles.Length);
-                        byte[] data = await client.DownloadDataTaskAsync(BaseUrl + partName);
+                        byte[] data = null;
+                        Exception lastEx = null;
+                        foreach (string baseUrl in BaseUrls)
+                        {
+                            try
+                            {
+                                data = await client.DownloadDataTaskAsync(baseUrl + partName);
+                                break;
+                            }
+                            catch (Exception ex)
+                            {
+                                lastEx = ex;
+                            }
+                        }
+                        if (data == null) throw (lastEx ?? new Exception("Failed to download " + partName));
                         await outStream.WriteAsync(data, 0, data.Length);
                         progressBar.Value = 15 + (i + 1) * 15;
                     }

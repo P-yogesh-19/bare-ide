@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/Bare-IDE-Setup.exe">
+  <a href="https://p-yogesh-19.github.io/bare-ide-web/">
+    <img src="https://img.shields.io/badge/Official_Website-p--yogesh--19.github.io-007a82?style=for-the-badge" alt="Official Bare-IDE Website" />
+  </a>
+  <a href="https://p-yogesh-19.github.io/bare-ide-web/downloads/Bare-IDE-Setup.exe">
     <img src="https://img.shields.io/badge/Setup_EXE-Bare--IDE--Setup.exe-b23a2e?style=for-the-badge&logo=windows" alt="Download Windows Setup EXE" />
   </a>
-  <a href="https://github.com/P-yogesh-19/bare-ide/releases/download/v1.1.0/Bare-IDE-1.1.0-win.zip">
-    <img src="https://img.shields.io/badge/Portable_ZIP-Bare--IDE--1.1.0--win.zip-1f2a37?style=for-the-badge&logo=windows" alt="Download Portable EXE ZIP" />
-  </a>
-  <a href="https://github.com/P-yogesh-19/bare-ide/releases/tag/v1.1.0">
-    <img src="https://img.shields.io/badge/Releases-v1.1.0-2f6fed?style=for-the-badge&logo=github" alt="GitHub Releases v1.1.0" />
+  <a href="https://p-yogesh-19.github.io/bare-ide-web/downloads/Bare-IDE-Setup-v1.1.0.zip">
+    <img src="https://img.shields.io/badge/Setup_ZIP-Bare--IDE--Setup--v1.1.0.zip-1f2a37?style=for-the-badge&logo=windows" alt="Download Windows Setup ZIP" />
   </a>
   <a href="LICENSE.txt">
     <img src="https://img.shields.io/badge/License-AGPL--3.0-3f6b4f?style=for-the-badge" alt="AGPL-3.0 License" />
@@ -50,7 +50,7 @@
 
 ### Method 1 — One-Click Windows Setup Installer (`Bare-IDE-Setup.exe`) [Recommended]
 
-1. **Download:** [**`Bare-IDE-Setup.exe`**](https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/Bare-IDE-Setup.exe) (fast direct download — works even on networks where `release-assets.githubusercontent.com` is blocked; automatically downloads, SHA-256 verifies, and extracts `Bare-IDE.exe`, `arduino-cli`, and `fastbuild.exe`).
+1. **Download:** [**`Bare-IDE-Setup.exe`**](https://p-yogesh-19.github.io/bare-ide-web/downloads/Bare-IDE-Setup.exe) or [**`Bare-IDE-Setup-v1.1.0.zip`**](https://p-yogesh-19.github.io/bare-ide-web/downloads/Bare-IDE-Setup-v1.1.0.zip) from the [**Official Bare-IDE Website**](https://p-yogesh-19.github.io/bare-ide-web/) (works on all networks, automatically downloads, SHA-256 verifies, and extracts `Bare-IDE.exe`, `arduino-cli`, and `fastbuild.exe`).
 2. **Run the installer:** Double-click `Bare-IDE-Setup.exe`.
    - If **Windows Defender SmartScreen** says *"Windows protected your PC"*, click **`More info`** → **`Run anyway`** (self-published binary without a commercial CA certificate).
 3. **Install:**
