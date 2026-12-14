@@ -243,6 +243,29 @@ fn extract_missing_platform(err: &str) -> Option<String> {
     re.captures(err).map(|c| c[1].to_string())
 }
 
+pub fn resolve_windows_arduino_cli() -> PathBuf {
+    if let Ok(p) = std::env::var("BARE_ARDUINO_CLI_PATH") {
+        let pb = PathBuf::from(p);
+        if pb.exists() {
+            return pb;
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(res_dir) = exe.parent() {
+            let bundled = res_dir
+                .join("app")
+                .join("lib")
+                .join("backend")
+                .join("resources")
+                .join("arduino-cli.exe");
+            if bundled.exists() {
+                return bundled;
+            }
+        }
+    }
+    PathBuf::from("arduino-cli")
+}
+
 fn run_arduino_cli(args: &[&str], use_wsl: bool) -> bool {
     if use_wsl {
         let joined = args
@@ -257,7 +280,7 @@ fn run_arduino_cli(args: &[&str], use_wsl: bool) -> bool {
             .map(|o| o.status.success())
             .unwrap_or(false)
     } else {
-        ProcessCommand::new("arduino-cli")
+        ProcessCommand::new(resolve_windows_arduino_cli())
             .args(args)
             .output()
             .map(|o| o.status.success())
@@ -404,7 +427,7 @@ fn run_native_build(
         ),
     });
 
-    let mut cmd = ProcessCommand::new("arduino-cli");
+    let mut cmd = ProcessCommand::new(resolve_windows_arduino_cli());
     cmd.arg("compile")
         .arg("--fqbn")
         .arg(fqbn)
@@ -462,7 +485,7 @@ pub fn upload_sketch(sketch: &str, fqbn: &str, port: &str, bin_path: Option<&str
         message: format!("Uploading to {port} from host..."),
     });
 
-    let mut cmd = ProcessCommand::new("arduino-cli");
+    let mut cmd = ProcessCommand::new(resolve_windows_arduino_cli());
     cmd.arg("upload").arg("--fqbn").arg(fqbn).arg("-p").arg(port);
 
     if let Some(bin) = bin_path {

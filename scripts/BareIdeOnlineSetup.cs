@@ -28,7 +28,7 @@ namespace BareIdeOnlineSetup
             "https://p-yogesh-19.github.io/bare-ide-web/downloads/",
             "https://raw.githubusercontent.com/P-yogesh-19/bare-ide/download/"
         };
-        private const string ExpectedZipSha256 = "71331DBBCD1E67A841F0FA2679FFB92D60D2247DAB0B1A620710F8C27E92A1BF";
+        private const string ExpectedZipSha256 = "F8968A7B7A1DECDFF933F7059277F05C9AE10A4671BBEA30BED99DC36DA7EAFD";
         private static readonly string[] PartFiles = {
             "Bare-IDE-1.1.0-win.zip.part1",
             "Bare-IDE-1.1.0-win.zip.part2",
@@ -40,13 +40,14 @@ namespace BareIdeOnlineSetup
         private Button installBtn;
         private CheckBox desktopCheck;
         private CheckBox launchCheck;
+        private CheckBox wslCheck;
         private ProgressBar progressBar;
         private Label statusLabel;
 
         public SetupForm()
         {
             Text = "Bare-IDE v1.1.0 Setup";
-            ClientSize = new Size(480, 300);
+            ClientSize = new Size(480, 326);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             BackColor = ColorTranslator.FromHtml("#f1ecdf");
@@ -130,9 +131,17 @@ namespace BareIdeOnlineSetup
                 AutoSize = true
             };
 
+            wslCheck = new CheckBox
+            {
+                Text = "Setup WSL2 + ccache Fast Build (recommended for ESP32)",
+                Checked = true,
+                Location = new Point(20, 186),
+                AutoSize = true
+            };
+
             progressBar = new ProgressBar
             {
-                Location = new Point(20, 198),
+                Location = new Point(20, 222),
                 Size = new Size(440, 18),
                 Minimum = 0,
                 Maximum = 100
@@ -142,7 +151,7 @@ namespace BareIdeOnlineSetup
             {
                 Text = "Ready to download & install Bare-IDE v1.1.0.",
                 ForeColor = ColorTranslator.FromHtml("#4b5563"),
-                Location = new Point(20, 222),
+                Location = new Point(20, 246),
                 Size = new Size(440, 20)
             };
 
@@ -153,7 +162,7 @@ namespace BareIdeOnlineSetup
                 BackColor = ColorTranslator.FromHtml("#b23a2e"),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Location = new Point(20, 250),
+                Location = new Point(20, 274),
                 Size = new Size(440, 34),
                 Cursor = Cursors.Hand
             };
@@ -163,7 +172,7 @@ namespace BareIdeOnlineSetup
             Controls.AddRange(new Control[]
             {
                 title, subtitle, dirLabel, pathBox, browseBtn,
-                desktopCheck, launchCheck, progressBar, statusLabel, installBtn
+                desktopCheck, launchCheck, wslCheck, progressBar, statusLabel, installBtn
             });
         }
 
@@ -181,6 +190,7 @@ namespace BareIdeOnlineSetup
             pathBox.Enabled = false;
             bool createDesktop = desktopCheck.Checked;
             bool launchAfter = launchCheck.Checked;
+            bool setupWsl = wslCheck.Checked;
 
             string tempZip = Path.Combine(Path.GetTempPath(), "BareIdeSetup_" + Process.GetCurrentProcess().Id + ".zip");
             try
@@ -285,8 +295,29 @@ namespace BareIdeOnlineSetup
                     );
                 }
 
+                string wslCmd = Path.Combine(targetDir, "Setup-WSL2-FastBuild.cmd");
+                File.WriteAllText(wslCmd,
+                    "@echo off\r\n" +
+                    "echo === Bare-IDE WSL2 + ccache Fast Build Setup ===\r\n" +
+                    "wsl -l -q >nul 2>&1\r\n" +
+                    "if errorlevel 1 (\r\n" +
+                    "  echo Installing Windows Subsystem for Linux ^(WSL2 + Ubuntu^)...\r\n" +
+                    "  wsl --install\r\n" +
+                    "  echo After rebooting, run Setup-WSL2-FastBuild.cmd again to finish installing arduino-cli and ccache.\r\n" +
+                    "  pause\r\n" +
+                    "  exit /b\r\n" +
+                    ")\r\n" +
+                    "wsl bash -lc \"tr -d '\\r' < \\\"$(wslpath -u '" + Path.Combine(targetDir, "resources", "setup-wsl.sh") + "')\\\" | bash\"\r\n" +
+                    "pause\r\n"
+                );
+
                 progressBar.Value = 100;
                 statusLabel.Text = "Bare-IDE v1.1.0 installed successfully!";
+
+                if (setupWsl)
+                {
+                    Process.Start(new ProcessStartInfo(wslCmd) { WorkingDirectory = targetDir, UseShellExecute = true });
+                }
 
                 if (launchAfter && File.Exists(exePath))
                 {

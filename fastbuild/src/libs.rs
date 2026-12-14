@@ -242,7 +242,7 @@ pub fn install_library(lib_name: &str, use_wsl: bool) -> bool {
             .map(|o| o.status.success())
             .unwrap_or(false)
     } else {
-        ProcessCommand::new("arduino-cli")
+        ProcessCommand::new(crate::build::resolve_windows_arduino_cli())
             .args(["lib", "install", lib_name])
             .output()
             .map(|o| o.status.success())
