@@ -34,9 +34,9 @@
   <img src="docs/screenshots/bare-ide-circuit-bench.jpg" alt="Bare-IDE Circuit Bench Workspace" width="100%" />
 </p>
 
-| Auto-Wire Bot (AI JSON + Universal Prompt) | Live Arduino Uno R3 + LED Circuit |
-| :---: | :---: |
-| <img src="docs/screenshots/bare-ide-auto-wire-bot.png" alt="Auto-Wire Bot Modal with Universal Prompt and Presets" width="420" /> | <img src="docs/screenshots/bare-ide-uno-led-sim.jpg" alt="Arduino Uno R3 with 220Ω Resistor and Red LED Simulation" width="420" /> |
+| Auto-Wire Bot (AI JSON + Universal Prompt) | Live Arduino Uno R3 + LED Circuit | Extensions (Circuit Bench Installed) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/bare-ide-auto-wire-bot.png" alt="Auto-Wire Bot Modal with Universal Prompt and Presets" width="320" /> | <img src="docs/screenshots/bare-ide-uno-led-sim.jpg" alt="Arduino Uno R3 with 220Ω Resistor and Red LED Simulation" width="320" /> | <img src="docs/screenshots/bare-ide-extensions-circuit-bench.png" alt="Bare-IDE Extensions showing Circuit Bench Installed" width="220" /> |
 
 ### Pinout Reference, Extensions &amp; Dual Compiler
 
