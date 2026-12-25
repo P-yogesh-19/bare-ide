@@ -1,5 +1,6 @@
 import { Emitter, Event } from '@theia/core';
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
+import { CustomExtensionRecord, CustomExtensionStore } from './custom-extension-store';
 
 export interface BareExtensionMetadata {
   readonly id: string;
@@ -14,6 +15,7 @@ export interface BareExtensionMetadata {
   readonly permissions: string[];
   readonly defaultInstalled: boolean;
   readonly openCommandId?: string;
+  readonly isCustom?: boolean;
 }
 
 export interface BareExtensionState {
@@ -131,9 +133,47 @@ export class BareExtensionRegistry {
   readonly onDidChange: Event<void> = this.onDidChangeEmitter.event;
 
   private states: Record<string, BareExtensionState> = {};
+  private customExtensions: BareExtensionMetadata[] = [];
 
-  constructor() {
+  constructor(
+    @inject(CustomExtensionStore)
+    private readonly customStore: CustomExtensionStore
+  ) {
     this.loadState();
+    void this.loadCustomExtensions();
+  }
+
+  private async loadCustomExtensions(): Promise<void> {
+    const records = await this.customStore.getAll();
+    this.customExtensions = records.map((r) => ({
+      ...r.metadata,
+      isCustom: true,
+    }));
+    for (const ext of this.customExtensions) {
+      if (!this.states[ext.id]) {
+        this.states[ext.id] = { installed: true, enabled: true };
+      }
+    }
+    this.onDidChangeEmitter.fire();
+  }
+
+  async addCustomExtension(record: CustomExtensionRecord): Promise<void> {
+    const meta: BareExtensionMetadata = { ...record.metadata, isCustom: true };
+    const idx = this.customExtensions.findIndex((e) => e.id === meta.id);
+    if (idx >= 0) {
+      this.customExtensions[idx] = meta;
+    } else {
+      this.customExtensions.push(meta);
+    }
+    this.states[meta.id] = { installed: true, enabled: true };
+    this.saveState();
+  }
+
+  async removeCustomExtension(id: string): Promise<void> {
+    this.customExtensions = this.customExtensions.filter((e) => e.id !== id);
+    await this.customStore.remove(id);
+    delete this.states[id];
+    this.saveState();
   }
 
   private loadState(): void {
@@ -169,11 +209,11 @@ export class BareExtensionRegistry {
   }
 
   getAll(): BareExtensionMetadata[] {
-    return BARE_EXTENSIONS_CATALOG;
+    return [...BARE_EXTENSIONS_CATALOG, ...this.customExtensions];
   }
 
   getById(id: string): BareExtensionMetadata | undefined {
-    return BARE_EXTENSIONS_CATALOG.find((e) => e.id === id);
+    return this.getAll().find((e) => e.id === id);
   }
 
   getState(id: string): BareExtensionState {
@@ -195,6 +235,11 @@ export class BareExtensionRegistry {
   }
 
   async uninstall(id: string): Promise<void> {
+    const ext = this.getById(id);
+    if (ext?.isCustom) {
+      await this.removeCustomExtension(id);
+      return;
+    }
     this.states[id] = { installed: false, enabled: false };
     this.saveState();
   }

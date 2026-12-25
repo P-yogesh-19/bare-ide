@@ -1,18 +1,25 @@
 import '../../src/browser/style/bare-theme.css';
 import { ContainerModule } from 'inversify';
-import { CommandContribution } from '@theia/core';
+import { CommandContribution, CommandRegistry } from '@theia/core';
 import {
   AbstractViewContribution,
+  ApplicationShell,
   FrontendApplication,
   FrontendApplicationContribution,
   WebSocketConnectionProvider,
   WidgetFactory,
+  WidgetManager,
 } from '@theia/core/lib/browser';
 import { BARE_SERVICE_PATH, BareService } from '../common/bare-protocol';
 import { BareFrontendContribution } from './bare-contribution';
 import { BareSidebarWidget } from './bare-sidebar-widget';
 import { BareExtensionRegistry } from './extensions/extension-registry';
 import { BareExtensionsWidget } from './extensions/extensions-widget';
+import { CustomExtensionStore } from './extensions/custom-extension-store';
+import {
+  BareCustomExtensionOptions,
+  BareCustomExtensionWidget,
+} from './extensions/custom-extension-widget';
 import { BarePinoutWidget } from './pinout/pinout-widget';
 import { BareCircuitBenchWidget } from './circuit-bench/circuit-bench-widget';
 import { injectable, inject } from 'inversify';
@@ -136,6 +143,36 @@ export class BarePinoutViewContribution
   }
 }
 
+@injectable()
+export class BareCustomExtensionContribution implements CommandContribution {
+  @inject(WidgetManager)
+  protected readonly widgetManager!: WidgetManager;
+
+  @inject(ApplicationShell)
+  protected readonly shell!: ApplicationShell;
+
+  registerCommands(registry: CommandRegistry): void {
+    registry.registerCommand(
+      { id: 'bare.ext.custom.open', label: 'Bare-IDE: Open Custom Extension' },
+      {
+        execute: async (extId?: string) => {
+          if (!extId) {
+            return;
+          }
+          const widget = await this.widgetManager.getOrCreateWidget<BareCustomExtensionWidget>(
+            BareCustomExtensionWidget.ID,
+            { extId }
+          );
+          if (!widget.isAttached) {
+            await this.shell.addWidget(widget, { area: 'main' });
+          }
+          await this.shell.activateWidget(widget.id);
+        },
+      }
+    );
+  }
+}
+
 export default new ContainerModule((bind) => {
   bind(BareService)
     .toDynamicValue((ctx) =>
@@ -143,7 +180,23 @@ export default new ContainerModule((bind) => {
     )
     .inSingletonScope();
 
+  bind(CustomExtensionStore).toSelf().inSingletonScope();
   bind(BareExtensionRegistry).toSelf().inSingletonScope();
+
+  bind(BareCustomExtensionContribution).toSelf().inSingletonScope();
+  bind(CommandContribution).toService(BareCustomExtensionContribution);
+
+  bind(WidgetFactory)
+    .toDynamicValue((ctx) => ({
+      id: BareCustomExtensionWidget.ID,
+      createWidget: (options: BareCustomExtensionOptions) => {
+        const child = ctx.container.createChild();
+        child.bind(BareCustomExtensionOptions).toConstantValue(options);
+        child.bind(BareCustomExtensionWidget).toSelf();
+        return child.get(BareCustomExtensionWidget);
+      },
+    }))
+    .inSingletonScope();
 
   bind(BareFrontendContribution).toSelf().inSingletonScope();
   bind(CommandContribution).toService(BareFrontendContribution);

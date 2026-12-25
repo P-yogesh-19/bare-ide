@@ -603,3 +603,89 @@
 .bare-cat-tag.cat-analog { background: rgba(245, 158, 11, 0.18); color: #d97706; }
 .bare-cat-tag.cat-pwm { background: rgba(168, 85, 247, 0.18); color: #9333ea; }
 .bare-cat-tag.cat-comm { background: rgba(59, 130, 246, 0.16); color: #2563eb; }
+
+/* Custom Add-On Extensions */
+.bare-ext-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bare-ext-add-toggle {
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.bare-ext-add-toggle.is-active,
+.bare-ext-add-toggle:hover {
+  background: #2f6fed;
+  border-color: #2f6fed;
+  color: #fff;
+}
+
+.bare-ext-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bare-ext-badge.is-custom {
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #a855f7;
+}
+
+.bare-ext-add-panel {
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: rgba(56, 189, 248, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bare-ext-add-panel.is-drag {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.bare-ext-add-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+.bare-ext-add-desc {
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.88;
+}
+
+.bare-ext-add-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bare-ext-drop-hint {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.bare-ext-add-err {
+  font-size: 11px;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
