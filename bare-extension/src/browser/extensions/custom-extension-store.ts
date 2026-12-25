@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { BareExtensionMetadata } from './extension-registry';
 
 export interface CustomExtensionFile {
@@ -424,6 +425,7 @@ export function downloadStarterTemplate(): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+@injectable()
 export class CustomExtensionStore {
   private openDb(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
