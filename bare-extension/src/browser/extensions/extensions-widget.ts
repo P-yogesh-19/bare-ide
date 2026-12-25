@@ -23,7 +23,7 @@ export class BareExtensionsWidget extends BaseWidget {
   protected readonly messageService!: MessageService;
 
   private searchQuery = '';
-  private selectedId = 'pinout-reference';
+  private selectedId = 'circuit-bench';
   private activeTab: DetailTab = 'about';
   private installingId: string | undefined;
 

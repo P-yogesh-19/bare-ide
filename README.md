@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>An Engineering "Drawing Sheet" IDE for ESP32 &amp; Arduino</strong><br/>
-  Dual Compiler (Windows Arduino CLI + WSL2 Fastbuild) · Extensions Manager · Interactive Pinout &amp; Board Reference · ESPConnect Hardware Tools
+  Offline Circuit Bench (1,268 Parts + Auto-Wire Bot) · Dual Compiler (Windows Arduino CLI + WSL2 Fastbuild) · Extensions Manager · Interactive Pinout &amp; Board Reference · ESPConnect Hardware Tools
 </p>
 
 <p align="center">
@@ -27,6 +27,18 @@
 ---
 
 ## Screenshots
+
+### Circuit Bench — Offline Circuit Design &amp; Simulation
+
+<p align="center">
+  <img src="docs/screenshots/bare-ide-circuit-bench.jpg" alt="Bare-IDE Circuit Bench Workspace" width="100%" />
+</p>
+
+| Auto-Wire Bot (AI JSON + Universal Prompt) | Live Arduino Uno R3 + LED Circuit |
+| :---: | :---: |
+| <img src="docs/screenshots/bare-ide-auto-wire-bot.png" alt="Auto-Wire Bot Modal with Universal Prompt and Presets" width="420" /> | <img src="docs/screenshots/bare-ide-uno-led-sim.jpg" alt="Arduino Uno R3 with 220Ω Resistor and Red LED Simulation" width="420" /> |
+
+### Pinout Reference, Extensions &amp; Dual Compiler
 
 <p align="center">
   <img src="docs/screenshots/bare-ide-pinout.jpg" alt="Bare-IDE Extensions, Editor, and Pinout & Board Reference Panel" width="100%" />
@@ -88,6 +100,14 @@ Start-Process $out
 ---
 
 ## Features Explained
+
+### 0. Circuit Bench — Offline Circuit Designer &amp; Simulator
+- Built right into Bare-IDE (click the waveform **Circuit Bench** icon in the left activity bar or open from **Extensions**):
+  - **1,268 Components:** **236** simulated electronic parts, **99** microcontroller boards (Arduino, ESP32/ESP8266, RP2040/Pico, STM32 Blue/Black Pill, Nucleo, Discovery, Teensy &amp; more), and **2** live OLED displays (`SSD1306`, `SH1107`).
+  - **Auto-Wire Bot &amp; Universal Prompt:** Click **Auto-Wire**, copy the dynamic **Universal Prompt** (covering all 319+ simulated parts &amp; libraries), ask ChatGPT / Gemini / Claude to design your circuit, paste its JSON reply back, and press **BUILD &amp; WIRE** — or pick from **13 built-in offline presets** (including `OLED Dino (Uno)`).
+  - **Clean Front-View Ribbon Routing:** Automatic non-overlapping spacing with parallel orthogonal halo wires, solder dots, live pinout annotations, and editable **Wire Network Properties** (net name, color, node voltage/current).
+  - **Live Displays, Motors &amp; Component Outputs:** Live `SSD1306` / `SH1107` / `16×2 I2C LCD` rendering, rotating `@wokwi/elements` `micro_servo` shaft &amp; horn, per-component live status pills, draggable/resizable **LIVE COMPONENTS** window, and **Component Specification Cards** in the inspector.
+  - **Realistic Artwork:** Uses 13 exact 100%-pin-matched vector parts from [`@wokwi/elements`](https://github.com/wokwi/wokwi-elements) (MIT License) alongside custom real-proportion vector PCBs for all remaining boards and modules.
 
 ### 1. Dual Compiler Engine (Normal + Linux WSL2)
 - Switch anytime from the bottom status bar (**`Compiler: Normal`** / **`Compiler: Linux (WSL)`**) or **File → Preferences → Compiler**:

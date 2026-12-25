@@ -14,6 +14,7 @@ import { BareSidebarWidget } from './bare-sidebar-widget';
 import { BareExtensionRegistry } from './extensions/extension-registry';
 import { BareExtensionsWidget } from './extensions/extensions-widget';
 import { BarePinoutWidget } from './pinout/pinout-widget';
+import { BareCircuitBenchWidget } from './circuit-bench/circuit-bench-widget';
 import { injectable, inject } from 'inversify';
 
 @injectable()
@@ -30,12 +31,65 @@ export class BareSidebarViewContribution
     });
   }
 
-  async onStart(app: FrontendApplication): Promise<void> {
-    await this.openView({ activate: true, reveal: true });
-    setTimeout(() => {
-      this.openView({ activate: true, reveal: true });
-      app.shell.expandPanel('left');
-    }, 350);
+  async onStart(_app: FrontendApplication): Promise<void> {
+    await this.openView({ activate: false, reveal: false });
+  }
+}
+
+@injectable()
+export class BareCircuitBenchViewContribution
+  extends AbstractViewContribution<BareCircuitBenchWidget>
+  implements FrontendApplicationContribution
+{
+  constructor() {
+    super({
+      widgetId: BareCircuitBenchWidget.ID,
+      widgetName: BareCircuitBenchWidget.LABEL,
+      defaultWidgetOptions: { area: 'main' },
+      toggleCommandId: 'bare.ext.circuit-bench.open',
+    });
+  }
+
+  async onStart(): Promise<void> {
+    this.mountActivityBarIcon();
+    setTimeout(() => this.mountActivityBarIcon(), 600);
+    setTimeout(() => this.mountActivityBarIcon(), 1800);
+  }
+
+  private mountActivityBarIcon(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    if (document.getElementById('bare-cb-activity-btn')) {
+      return;
+    }
+    const barContent = document.querySelector(
+      '#theia-left-content-panel .p-TabBar-content'
+    );
+    if (!barContent) {
+      return;
+    }
+    const item = document.createElement('li');
+    item.id = 'bare-cb-activity-btn';
+    item.className = 'p-TabBar-tab';
+    item.title = 'Circuit Bench — Offline Circuit Simulator';
+    item.setAttribute('role', 'tab');
+    item.setAttribute('aria-label', 'Circuit Bench');
+    item.style.cursor = 'pointer';
+    item.style.display = 'flex';
+    item.style.alignItems = 'center';
+    item.style.justifyContent = 'center';
+    item.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' +
+      '<rect x="2" y="2" width="20" height="20"/>' +
+      '<path d="M4 12h4l1.5-5 3 10 2.5-10 1.5 5H20"/>' +
+      '</svg>';
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      void this.openView({ activate: true, reveal: true });
+    });
+    barContent.appendChild(item);
   }
 }
 
@@ -126,4 +180,15 @@ export default new ContainerModule((bind) => {
   bind(BarePinoutViewContribution).toSelf().inSingletonScope();
   bind(CommandContribution).toService(BarePinoutViewContribution);
   bind(FrontendApplicationContribution).toService(BarePinoutViewContribution);
+
+  bind(BareCircuitBenchWidget).toSelf();
+  bind(WidgetFactory)
+    .toDynamicValue((ctx) => ({
+      id: BareCircuitBenchWidget.ID,
+      createWidget: () => ctx.container.get(BareCircuitBenchWidget),
+    }))
+    .inSingletonScope();
+  bind(BareCircuitBenchViewContribution).toSelf().inSingletonScope();
+  bind(CommandContribution).toService(BareCircuitBenchViewContribution);
+  bind(FrontendApplicationContribution).toService(BareCircuitBenchViewContribution);
 });

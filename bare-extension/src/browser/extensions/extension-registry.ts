@@ -45,7 +45,28 @@ const MEMORY_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48
   <rect x="31" y="12" width="6" height="25" rx="1.5" fill="#22c55e"/>
 </svg>`;
 
+const CIRCUIT_BENCH_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><rect x="2" y="2" width="44" height="44" fill="#f7f3e8" stroke="#b5533c" stroke-width="2"/><path d="M8 24h8l3-8 5 16 5-16 3 8h8" fill="none" stroke="#3b3733" stroke-width="2.5"/></svg>`;
+
 export const BARE_EXTENSIONS_CATALOG: BareExtensionMetadata[] = [
+  {
+    id: 'circuit-bench',
+    name: 'Circuit Bench',
+    version: '1.0.0',
+    publisher: 'P Yogesh',
+    shortDescription: 'Offline circuit design and simulation inside Bare-IDE.',
+    description:
+      'Drag parts, wire them, write a sketch and simulate it in a Bare-IDE style panel.',
+    iconSvg: CIRCUIT_BENCH_ICON_SVG,
+    features: [
+      '1250 parts with images',
+      'Design, Code and Simulate pages',
+      'Schematic and real view',
+    ],
+    supportedBoards: ['Arduino Uno', 'ESP32 Dev Module', 'ESP8266 NodeMCU'],
+    permissions: ['Open local circuit files', 'Save circuit files'],
+    defaultInstalled: true,
+    openCommandId: 'bare.ext.circuit-bench.open',
+  },
   {
     id: 'pinout-reference',
     name: 'Pinout & Board Reference',
